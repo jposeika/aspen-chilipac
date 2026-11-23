@@ -1147,6 +1147,16 @@ function loadModuleActionId() {
 		$_REQUEST['module'] = $matches[1];
 		$_REQUEST['id'] = $matches[2];
 		$_REQUEST['action'] = 'Home';
+		//Public facing ChiliPAC bookshelves, e.g. /Bookshelf/4mMAn/in_progress (the shelf defaults to completed).
+	} elseif (preg_match("~/(Bookshelf)/([^/?]+)(?:/([^/?]+))?/?(?:\?|$)~", $requestURI, $matches)) {
+		$_GET['module'] = $matches[1];
+		$_GET['action'] = 'Home';
+		$_GET['id'] = $matches[2];
+		$_GET['shelf'] = $matches[3] ?? '';
+		$_REQUEST['module'] = $matches[1];
+		$_REQUEST['action'] = 'Home';
+		$_REQUEST['id'] = $matches[2];
+		$_REQUEST['shelf'] = $matches[3] ?? '';
 	} elseif (preg_match('~/(Archive)/((?:[\\w\\d:]|%3A)+)/([^/?]+)~', $requestURI, $matches)) {
 		$_GET['module'] = $matches[1];
 		$_GET['id'] = urldecode($matches[2]); // Decodes colons % codes back into colons.

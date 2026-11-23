@@ -13,6 +13,7 @@ import BooklistSearchSidebar from './components/Booklist/BooklistSearchSidebar.v
 import PublicBooklist from './components/Booklist/PublicBooklist.vue';
 import PublicBooklistSidebar from './components/Booklist/PublicBooklistSidebar.vue';
 import MyBookshelfPage from './components/Bookshelf/MyBookshelfPage.vue';
+import PublicBookshelf from './components/Bookshelf/PublicBookshelf.vue';
 import ConnectionsCard from './components/Connections/ConnectionsCard.vue';
 import InitRatings from './components/Reviews/InitRatings.vue';
 import RatingWidget from './components/Reviews/RatingWidget.vue';
@@ -41,6 +42,7 @@ const components = {
 	'public-booklist': PublicBooklist,
 	'public-booklist-sidebar': PublicBooklistSidebar,
 	'my-bookshelf-page': MyBookshelfPage,
+	'public-bookshelf': PublicBookshelf,
 	'connections-card': ConnectionsCard,
 	'init-ratings': InitRatings,
 	'chilifresh-rating': RatingWidget,

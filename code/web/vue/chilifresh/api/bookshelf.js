@@ -13,6 +13,14 @@ export default class BookshelfApi {
 		})
 	}
 
+	// Another user's shelf; needs no patron auth. 404 when the user does not
+	// exist or has not made their bookshelves public.
+	getPublic(userId, shelf, page = 1) {
+		return this.client.get(`public/bookshelf/${encodeURIComponent(userId)}/${shelf}`, {
+			params: { page },
+		})
+	}
+
 	addItem(shelf, bibId, source) {
 		return this.client.post(`bookshelf/${shelf}/items`, {
 			bib_id: bibId,

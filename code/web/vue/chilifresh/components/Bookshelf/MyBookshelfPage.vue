@@ -136,7 +136,11 @@ const addItemChanged = ref(false);
 const permalink = ref(null);
 
 const otherShelves = computed(() => allShelves.filter((s) => s.id !== props.shelf));
-const publicUrl = computed(() => meta.value.public_url);
+// The API's public_url points at the old ChiliPAC site; shared shelves live at
+// /Bookshelf/{hashid}/{shelf} in Aspen.
+const publicUrl = computed(
+	() => `${window.location.origin}/Bookshelf/${encodeURIComponent(window.ChiliPAC.hashId)}/${props.shelf}`
+);
 const currentPage = computed(() => meta.value.pagination?.current_page ?? 1);
 const totalPages = computed(() => meta.value.pagination?.total_pages ?? meta.value.pagination?.last_page ?? 1);
 

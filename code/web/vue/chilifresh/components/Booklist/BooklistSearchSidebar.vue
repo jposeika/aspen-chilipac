@@ -7,7 +7,7 @@
 		<template v-else>
 			<ul class="booklistSidebar__list">
 				<li class="booklistSidebar__item" v-for="booklist in booklists" :key="booklist.id">
-					<a class="booklistSidebar__title" :href="booklist.public_url" target="_blank" rel="noopener">
+					<a class="booklistSidebar__title" :href="booklistUrl(booklist)">
 						{{ booklist.name }}
 					</a>
 					<div class="booklistSidebar__meta">
@@ -58,6 +58,11 @@ const showAllUrl = computed(() => {
 	}
 	return `/Booklists/Search?${queryString.stringify({ s: props.s })}`;
 });
+
+// Booklists open on Aspen's public booklist page rather than the ChiliPAC public_url.
+function booklistUrl(booklist) {
+	return `/Booklist/${encodeURIComponent(booklist.id)}`;
+}
 
 function author(booklist) {
 	return booklist.author && booklist.author.data ? booklist.author.data : null;

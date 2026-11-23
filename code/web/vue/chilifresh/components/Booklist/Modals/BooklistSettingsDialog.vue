@@ -109,7 +109,7 @@ const itemCount = computed(() => {
 });
 
 const publicUrl = computed(() => {
-	const base = window.location.protocol + '//' + window.location.hostname + '/booklist/';
+	const base = window.location.protocol + '//' + window.location.hostname + '/Booklist/';
 	return base + (props.booklist.slug ? props.booklist.slug : props.booklist.id);
 });
 

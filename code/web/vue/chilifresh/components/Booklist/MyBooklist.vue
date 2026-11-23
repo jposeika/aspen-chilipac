@@ -5,7 +5,7 @@
 			<button class="btn btn-default" @click.prevent="showSettings = true">
 				<i class="fas fa-edit" aria-hidden="true"></i> Edit
 			</button>
-			<a class="btn btn-default" :href="`/booklist/${booklist.id}/export/pdf`">
+			<a class="btn btn-default" :href="`/Booklist/${encodeURIComponent(booklist.id)}/DownloadPDF`">
 				<i class="fas fa-download" aria-hidden="true"></i> Download PDF
 			</a>
 		</div>

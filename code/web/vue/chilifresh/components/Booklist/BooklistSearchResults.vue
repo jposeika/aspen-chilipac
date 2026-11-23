@@ -27,7 +27,7 @@
 					<div class="booklistCard__body">
 						<div class="booklistCard__heading">
 							<h2 class="booklistCard__title">
-								<a :href="booklist.public_url" target="_blank" rel="noopener">
+								<a :href="booklistUrl(booklist)">
 									{{ booklist.name }}
 								</a>
 							</h2>
@@ -122,6 +122,11 @@ const pageWindow = computed(() => {
 	}
 	return pages;
 });
+
+// Booklists open on Aspen's public booklist page rather than the ChiliPAC public_url.
+function booklistUrl(booklist) {
+	return `/Booklist/${encodeURIComponent(booklist.id)}`;
+}
 
 function author(booklist) {
 	return booklist.author && booklist.author.data ? booklist.author.data : null;

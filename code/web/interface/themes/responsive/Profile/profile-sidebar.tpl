@@ -27,6 +27,34 @@
 						</div>
 					</div>
 				</div>
+				<div class="panel active">
+					<a data-toggle="collapse" href="#recommendedUsersPanel" aria-label="{translate text='Recommended Users' inAttribute=true isPublicFacing=true}">
+						<div class="panel-heading">
+							<div class="panel-title">
+								{translate text="Recommended Users" isPublicFacing=true}
+							</div>
+						</div>
+					</a>
+					<div id="recommendedUsersPanel" class="panel-collapse collapse in">
+						<div class="panel-body">
+							<div data-chilifresh-component="recommended-users"></div>
+						</div>
+					</div>
+				</div>
+				<div class="panel active">
+					<a data-toggle="collapse" href="#recommendedItemsPanel" aria-label="{translate text='Recommended Items' inAttribute=true isPublicFacing=true}">
+						<div class="panel-heading">
+							<div class="panel-title">
+								{translate text="Recommended Items" isPublicFacing=true}
+							</div>
+						</div>
+					</a>
+					<div id="recommendedItemsPanel" class="panel-collapse collapse in">
+						<div class="panel-body">
+							<div data-chilifresh-component="recommended-items" data-props='{ldelim}"recordSource":"{$chiliPacRecordSource|escape:javascript}","recordUrlComponent":"{$chiliPacRecordUrlComponent|escape:javascript}"{rdelim}'></div>
+						</div>
+					</div>
+				</div>
 			</div>
 		</div>
 	{/if}

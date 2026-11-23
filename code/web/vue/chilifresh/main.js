@@ -19,6 +19,8 @@ import RatingFull from './components/Reviews/RatingFull.vue';
 import ReviewsPage from './components/Reviews/ReviewsPage.vue';
 import EditProfilePage from './components/Profile/EditProfilePage.vue';
 import ProfileActivity from './components/Profile/ProfileActivity.vue';
+import RecommendedUsers from './components/Profile/RecommendedUsers.vue';
+import RecommendedItems from './components/Profile/RecommendedItems.vue';
 
 const pinia = createPinia();
 
@@ -42,6 +44,8 @@ const components = {
 	'chilifresh-reviews': ReviewsPage,
 	'edit-profile-page': EditProfilePage,
 	'profile-activity': ProfileActivity,
+	'recommended-users': RecommendedUsers,
+	'recommended-items': RecommendedItems,
 };
 
 function mount(element, componentName, props) {

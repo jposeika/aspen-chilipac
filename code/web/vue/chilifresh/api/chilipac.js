@@ -1,4 +1,5 @@
 import axios from 'axios'
+import Bibs from './bibs'
 import Booklist from './booklist'
 import Bookshelf from './bookshelf'
 import Profile from './profile'
@@ -36,6 +37,10 @@ class ChilipacApi {
 
 	delete(uri) {
 		return this.client.delete(uri)
+	}
+
+	bibs() {
+		return new Bibs(this.client)
 	}
 
 	booklist(booklistId = null) {

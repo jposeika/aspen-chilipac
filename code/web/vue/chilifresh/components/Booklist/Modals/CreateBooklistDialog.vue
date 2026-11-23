@@ -45,6 +45,8 @@ import { useListsStore } from '@/store/lists';
 
 const props = defineProps({
 	source: String,
+	// Go to the new booklist once it has been created
+	redirect: Boolean,
 });
 const emit = defineEmits(['close']);
 
@@ -64,7 +66,11 @@ function close() {
 async function createBooklist() {
 	saving.value = true;
 	try {
-		await listsStore.createBooklist(form.value);
+		const created = await listsStore.createBooklist(form.value);
+		if (props.redirect && created?.data?.id) {
+			window.location.href = `/Profile/Booklists/${encodeURIComponent(created.data.id)}`;
+			return;
+		}
 		close();
 	} catch (error) {
 		console.error('Failed to create booklist', error);

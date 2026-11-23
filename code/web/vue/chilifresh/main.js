@@ -6,6 +6,7 @@ import BooklistButton from './components/Booklist/BooklistButton.vue';
 import BookshelfButton from './components/Bookshelf/BookshelfButton.vue';
 import MyBooklistsPage from './components/Booklist/MyBooklistsPage.vue';
 import MyBooklist from './components/Booklist/MyBooklist.vue';
+import MyLatestBooklists from './components/Booklist/MyLatestBooklists.vue';
 import BooklistFilter from './components/Booklist/BooklistFilter.vue';
 import BooklistSearchResults from './components/Booklist/BooklistSearchResults.vue';
 import BooklistSearchSidebar from './components/Booklist/BooklistSearchSidebar.vue';
@@ -31,6 +32,7 @@ const components = {
 	'bookshelf-button': BookshelfButton,
 	'my-booklists-page': MyBooklistsPage,
 	'my-booklist': MyBooklist,
+	'my-latest-booklists': MyLatestBooklists,
 	'booklist-filter': BooklistFilter,
 	'booklist-search-results': BooklistSearchResults,
 	'booklist-search-sidebar': BooklistSearchSidebar,

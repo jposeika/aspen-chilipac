@@ -43,6 +43,8 @@ export const useBooklistsStore = defineStore('booklists', {
 			const response = await api.booklist(booklist.id).update(booklist);
 			const data = response.data.data;
 			this.booklists = this.booklists.map((b) => (b.id == data.id ? data : b));
+			// The latest booklists carry their items, which the update response does not
+			this.latestBooklists = this.latestBooklists.map((b) => (b.id == data.id ? { ...data, items: b.items } : b));
 			if (this.booklist.id == data.id) {
 				const items = this.booklist.items;
 				this.booklist = data;

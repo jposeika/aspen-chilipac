@@ -114,6 +114,13 @@ class GroupedWork_Home extends Action {
 		//Booklists and users related to the title, shown at the bottom of the page.
 		if (!empty($interface->getVariable('chiliPacEnabled'))) {
 			require_once ROOT_DIR . '/sys/Enrichment/ChilipacApi.php';
+			//The format buttons share their templates with search results, which find the ChiliPAC bib through this map.
+			$permanentId = $this->recordDriver->getPermanentId();
+			$chiliPacBibMap = ChilipacApi::getBibMapForGroupedWorks([$permanentId]);
+			$interface->assign('chiliPacBibMap', $chiliPacBibMap);
+			$interface->assign('chiliPacBibIds', json_encode(array_values($chiliPacBibMap)));
+			//Marks the buttons as coming from a title page; Follow is only offered here, not in search results.
+			$interface->assign('chiliPacShowFollow', true);
 			require_once ROOT_DIR . '/sys/Utils/StringUtils.php';
 			//Search on the short title so the subtitle doesn't narrow the matches.
 			$connectionsTitle = StringUtils::removeTrailingPunctuation($this->recordDriver->getShortTitle());

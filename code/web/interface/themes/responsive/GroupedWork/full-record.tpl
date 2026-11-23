@@ -1,6 +1,10 @@
 {include file="GroupedWork/load-full-record-view-enrichment.tpl"}
 {strip}
 	<div class="col-xs-12">
+		{if !empty($chiliPacEnabled) && !empty($chiliPacBibIds)}
+			<div data-chilifresh-component="init-lists" data-props='{ldelim}"bibs": {$chiliPacBibIds}{rdelim}'></div>
+		{/if}
+
 		{* Search Navigation *}
 		{include file="GroupedWork/search-results-navigation.tpl"}
 

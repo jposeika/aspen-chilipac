@@ -10,7 +10,7 @@
 						{else}
 							<a href="{if !empty($eventUrl)}{$eventUrl}{else}{$recordDriver->getExternalUrl()}{/if}" class="btn btn-sm btn-tools">{translate text="More Info" isPublicFacing=true}</a>
 						{/if}
-						{if $isStaff && $eventsInLists == 1 || $eventsInLists == 2}
+						{if empty($chiliPacEnabled) && ($isStaff && $eventsInLists == 1 || $eventsInLists == 2)}
 							<button onclick="return AspenDiscovery.Account.showSaveToListForm(this, 'Events', '{$recordDriver->getUniqueID()|escape}');" class="btn btn-sm btn-tools addToListBtn">{translate text="Add to List" isPublicFacing=true}</button>
 						{/if}
 						{if $recordDriver->getIntegration() == 'event_aspenEvent'}
@@ -38,7 +38,7 @@
 					</div>
 				{/if}
 			{else}
-				{if $isStaff && $eventsInLists == 1 || $eventsInLists == 2}
+				{if empty($chiliPacEnabled) && ($isStaff && $eventsInLists == 1 || $eventsInLists == 2)}
 					<div class="btn-group btn-group-sm">
 						<button onclick="return AspenDiscovery.Account.showSaveToListForm(this, 'Events', '{$recordDriver->getUniqueID()|escape}');" class="btn btn-sm btn-tools addToListBtn">{translate text="Add to List" isPublicFacing=true}</button>
 					</div>

@@ -157,7 +157,7 @@
 		<div class="col-sm-9">
 			<div class="btn-group btn-group-sm">
 				<a href="{$patronUrl}" class="btn btn-sm btn-tools" target="_blank" aria-label="{translate text="More Info" isPublicFacing=true inAttribute=true} ({translate text="opens in a new window" isPublicFacing=true inAttribute=true})"><i class="fas fa-external-link-alt" role="presentation"></i> {translate text="More Info" isPublicFacing=true}</a>
-				<button onclick="return AspenDiscovery.Account.showSaveToListForm(this, 'CloudSource', '{$recordDriver->getUniqueID()|escape}');" class="btn btn-sm btn-tools addToListBtn">{translate text="Add to List" isPublicFacing=true}</button>
+				{if empty($chiliPacEnabled)}<button onclick="return AspenDiscovery.Account.showSaveToListForm(this, 'CloudSource', '{$recordDriver->getUniqueID()|escape}');" class="btn btn-sm btn-tools addToListBtn">{translate text="Add to List" isPublicFacing=true}</button>{/if}
 			</div>
 			<div class="btn-group btn-group-sm">
 				{*{include file="Events/share-tools.tpl" eventUrl=$recordDriver->getRecordUrl()}*}

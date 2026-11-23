@@ -9,6 +9,12 @@ class Lists extends MyAccount {
 		global $interface;
 		global $library;
 
+		//ChiliPAC booklists replace Aspen lists when it is enabled
+		if (!empty($interface->getVariable('chiliPacEnabled'))) {
+			header('Location: /Profile/Booklists');
+			exit();
+		}
+
 		$user = UserAccount::getActiveUserObj();
 		$userLists = new UserList();
 		$userLists->user_id = UserAccount::getActiveUserId();

@@ -145,7 +145,7 @@
 		{*column for tool buttons & event description*}
 		<div class="col-sm-9">
 			<div class="btn-group btn-group-sm">
-				{if $isStaff && $eventsInLists == 1 || $eventsInLists == 2}
+				{if empty($chiliPacEnabled) && ($isStaff && $eventsInLists == 1 || $eventsInLists == 2)}
 					<button onclick="return AspenDiscovery.Account.showSaveToListForm(this, 'Events', '{$recordDriver->getUniqueID()|escape}');" class="btn btn-sm btn-tools addToListBtn">{translate text="Add to List" isPublicFacing=true}</button>
 				{/if}
 				{if $upcomingInstanceCount > 1}

@@ -9,6 +9,7 @@ class ChiliFreshSetting extends DataObject
 	public $genericArtCode;
 	public $chiliPacEnabled;
 	public $chiliPacApiKey;
+	public $chiliPacListMigrationStarted;
 
 	private $_libraries;
 
@@ -20,6 +21,7 @@ class ChiliFreshSetting extends DataObject
 		return [
 			'enabled',
 			'chiliPacEnabled',
+			'chiliPacListMigrationStarted',
 		];
 	}
 
@@ -75,6 +77,7 @@ class ChiliFreshSetting extends DataObject
 				'description' => 'The API key supplied by ChiliFresh for ChiliPAC',
 				'required' => false,
 				'hideInLists' => true,
+				'serverValidation' => 'validateChiliPacApiKey',
 			],
 			'libraries' => [
 				'property' => 'libraries',
@@ -116,10 +119,39 @@ class ChiliFreshSetting extends DataObject
 		}
 	}
 
+	public function validateChiliPacApiKey(): array {
+		$result = [
+			'validatedOk' => true,
+			'errors' => [],
+		];
+		if (!$this->chiliPacEnabled) {
+			return $result;
+		}
+		if (empty($this->chiliPacApiKey)) {
+			$result['validatedOk'] = false;
+			$result['errors'][] = translate([
+				'text' => 'A ChiliPAC API key is required when ChiliPAC is enabled.',
+				'isAdminFacing' => true,
+			]);
+			return $result;
+		}
+		require_once ROOT_DIR . '/sys/Enrichment/ChilipacApi.php';
+		$api = new ChilipacApi(ChilipacApi::BASE_URL, $this->chiliPacApiKey);
+		if (!$api->checkCredentials()) {
+			$result['validatedOk'] = false;
+			$result['errors'][] = translate([
+				'text' => 'The ChiliPAC API key was rejected by ChiliFresh.',
+				'isAdminFacing' => true,
+			]);
+		}
+		return $result;
+	}
+
 	public function update(string $context = '') : int|bool {
 		$ret = parent::update();
 		if ($ret !== FALSE) {
 			$this->saveLibraries();
+			$this->startListMigrationIfNeeded();
 		}
 		return $ret;
 	}
@@ -128,8 +160,30 @@ class ChiliFreshSetting extends DataObject
 		$ret = parent::insert();
 		if ($ret !== FALSE) {
 			$this->saveLibraries();
+			$this->startListMigrationIfNeeded();
 		}
 		return $ret;
+	}
+
+	/**
+	 * Aspen lists are hidden while ChiliPAC is enabled, so the first time ChiliPAC is turned
+	 * on, copy everyone's lists to ChiliPAC booklists in the background. This only happens
+	 * once per setting; the job skips lists that were already migrated.
+	 */
+	private function startListMigrationIfNeeded() : void {
+		if (!$this->chiliPacEnabled || empty($this->chiliPacApiKey) || !empty($this->chiliPacListMigrationStarted)) {
+			return;
+		}
+		require_once ROOT_DIR . '/sys/Utils/SystemUtils.php';
+		$result = SystemUtils::startBackgroundProcess('migrateListsToChiliPac', [(string)$this->id]);
+		if ($result['success']) {
+			//Only mark the migration as started once it is running, so a failed start is retried on the next save
+			$this->chiliPacListMigrationStarted = time();
+			parent::update();
+		} else {
+			global $logger;
+			$logger->log("Could not start the ChiliPAC list migration for setting $this->id: " . $result['message'], Logger::LOG_ERROR);
+		}
 	}
 
 	public function saveLibraries() : void {

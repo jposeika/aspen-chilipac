@@ -505,6 +505,15 @@ function getUpdates26_05_00(): array {
 				"UPDATE library SET chiliFreshSettingId = IFNULL((SELECT MIN(id) FROM chilifresh_settings), -1)",
 			],
 		], //chilifresh_chilipac_settings
+		'chilipac_list_migration' => [
+			'title' => 'ChiliPAC List Migration',
+			'description' => 'Track the migration of Aspen user lists to ChiliPAC booklists',
+			'continueOnError' => false,
+			'sql' => [
+				"ALTER TABLE chilifresh_settings ADD COLUMN chiliPacListMigrationStarted INT(11) DEFAULT NULL",
+				"ALTER TABLE user_list ADD COLUMN chiliPacBooklistId VARCHAR(50) DEFAULT NULL",
+			],
+		], //chilipac_list_migration
 	];
 }
 

@@ -5,6 +5,8 @@ require_once ROOT_DIR . '/sys/SystemLogging/ExternalRequestLogEntry.php';
 
 class ChilipacApi {
 
+	const BASE_URL = 'https://api.chilifresh.com/api';
+
 	private string $baseUrl;
 	private string $apiKey;
 	private CurlWrapper $client;
@@ -280,6 +282,50 @@ class ChilipacApi {
 		return $isbnMap;
 	}
 
+	/**
+	 * Check that ChiliFresh accepts the API key. Every ChiliPAC API route rejects an
+	 * unknown or disabled Client-Key with a 401, so any unauthenticated call will do.
+	 */
+	public function checkCredentials(): bool {
+		$this->get('booklist/types');
+		return $this->getResponseCode() == 200;
+	}
+
+	/**
+	 * Import a patron's lists as ChiliPAC booklists. The patron is identified by their ILS
+	 * patron id, since there is no patron session to act on behalf of.
+	 *
+	 * @param string $patronId The patron's id within the ILS (user.unique_ils_id).
+	 * @param string|null $barcode The patron's barcode, as a fallback for matching the patron.
+	 * @param array $booklists The booklists to create, each with an external_id ChiliFresh echoes back.
+	 * @return array|null external_id => ChiliPAC booklist id, or null if the request failed.
+	 */
+	public function importBooklists(string $patronId, ?string $barcode, array $booklists): ?array {
+		$response = $this->post('import/booklists', [
+			'patron_id' => $patronId,
+			'barcode' => $barcode,
+			'booklists' => $booklists,
+		]);
+		$responseCode = $this->getResponseCode();
+		if ($response === null || $responseCode < 200 || $responseCode >= 300) {
+			return null;
+		}
+		$imported = [];
+		foreach ($response['data'] ?? [] as $result) {
+			if (isset($result['external_id']) && isset($result['booklist_id'])) {
+				$imported[(string)$result['external_id']] = (string)$result['booklist_id'];
+			}
+		}
+		return $imported;
+	}
+
+	public static function forSetting(ChiliFreshSetting $setting): ?self {
+		if (empty($setting->chiliPacApiKey)) {
+			return null;
+		}
+		return new self(self::BASE_URL, $setting->chiliPacApiKey);
+	}
+
 	public static function forLibrary(): ?self {
 		global $library;
 		if (empty($library->chiliFreshSettingId) || $library->chiliFreshSettingId < 0) {
@@ -288,9 +334,9 @@ class ChilipacApi {
 		require_once ROOT_DIR . '/sys/Enrichment/ChiliFreshSetting.php';
 		$setting = new ChiliFreshSetting();
 		$setting->id = $library->chiliFreshSettingId;
-		if (!$setting->find(true) || !$setting->chiliPacEnabled || empty($setting->chiliPacApiKey)) {
+		if (!$setting->find(true) || !$setting->chiliPacEnabled) {
 			return null;
 		}
-		return new self('https://api.chilifresh.com/api', $setting->chiliPacApiKey);
+		return self::forSetting($setting);
 	}
 }

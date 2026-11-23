@@ -22,6 +22,7 @@ class UserList extends DataObject {
 	public $dateDeleted;
 	public $deletedBy;
 	public $listGroupId;
+	public $chiliPacBooklistId;
 
 	public function getUniquenessFields(): array {
 		return ['id'];

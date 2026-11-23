@@ -1,9 +1,9 @@
 <template>
-	<div v-if="users.length" class="recommendedUsers">
+	<div v-if="users.length" class="sidebarUsers">
 		<a
 			v-for="user in users"
 			:key="user.id"
-			class="recommendedUsers__avatar"
+			class="sidebarUsers__avatar"
 			:href="`/Profile/${encodeURIComponent(user.id)}`"
 			:title="user.nickname"
 			:aria-label="user.nickname"
@@ -12,7 +12,7 @@
 			<template v-else>{{ initials(user.nickname) }}</template>
 		</a>
 	</div>
-	<p v-else-if="loaded" class="recommendedUsers__empty">No recommendations yet.</p>
+	<p v-else-if="loaded" class="sidebarUsers__empty">{{ emptyText }}</p>
 </template>
 
 <script setup>
@@ -20,10 +20,22 @@ import { ref, onMounted } from 'vue';
 import api from '@/api/chilipac';
 import { readCache, writeCache } from '@/localCache';
 
-// Recommendations change slowly, so the response is kept per user for two
-// hours instead of being fetched on every profile page.
-const CACHE_KEY = 'recommendedUsers';
+const props = defineProps({
+	// Which user list to show: 'recommended' (user/recommended) or 'followed' (user/followed)
+	list: {
+		type: String,
+		default: 'recommended',
+		validator: (value) => ['recommended', 'followed'].includes(value),
+	},
+});
+
+// Recommendations change slowly, so they are kept per user for two hours
+// instead of being fetched on every profile page. The followed list is always
+// fetched, so a new follow shows up straight away.
 const CACHE_TTL_MS = 2 * 60 * 60 * 1000;
+const cacheKey = props.list === 'recommended' ? 'recommendedUsers' : null;
+
+const emptyText = props.list === 'followed' ? 'You are not following anyone yet.' : 'No recommendations yet.';
 
 const users = ref([]);
 const loaded = ref(false);
@@ -52,17 +64,19 @@ function normalize(raw) {
 }
 
 async function load() {
-	const cached = readCache(CACHE_KEY, CACHE_TTL_MS);
+	const cached = cacheKey ? readCache(cacheKey, CACHE_TTL_MS) : null;
 	if (Array.isArray(cached)) {
 		users.value = cached;
 		loaded.value = true;
 		return;
 	}
 	try {
-		const response = await api.user().recommended();
+		const response = await api.user()[props.list]();
 		const list = unwrap(response.data);
 		users.value = (Array.isArray(list) ? list : []).map(normalize).filter((user) => user.id);
-		writeCache(CACHE_KEY, users.value);
+		if (cacheKey) {
+			writeCache(cacheKey, users.value);
+		}
 	} catch (e) {
 		users.value = [];
 	} finally {
@@ -74,13 +88,13 @@ onMounted(load);
 </script>
 
 <style scoped>
-.recommendedUsers {
+.sidebarUsers {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 6px;
 }
 
-.recommendedUsers__avatar {
+.sidebarUsers__avatar {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -95,19 +109,19 @@ onMounted(load);
 	flex-shrink: 0;
 }
 
-.recommendedUsers__avatar:hover,
-.recommendedUsers__avatar:focus {
+.sidebarUsers__avatar:hover,
+.sidebarUsers__avatar:focus {
 	text-decoration: none;
 	opacity: 0.85;
 }
 
-.recommendedUsers__avatar img {
+.sidebarUsers__avatar img {
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
 }
 
-.recommendedUsers__empty {
+.sidebarUsers__empty {
 	margin: 0;
 	color: #767676;
 }

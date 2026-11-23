@@ -3,6 +3,10 @@ export default class BibsApi {
 		this.client = client
 	}
 
+	followed() {
+		return this.client.get('bibs/followed')
+	}
+
 	recommended() {
 		return this.client.get('bibs/recommended')
 	}

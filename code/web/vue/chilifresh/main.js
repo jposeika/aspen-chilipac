@@ -20,8 +20,8 @@ import RatingFull from './components/Reviews/RatingFull.vue';
 import ReviewsPage from './components/Reviews/ReviewsPage.vue';
 import EditProfilePage from './components/Profile/EditProfilePage.vue';
 import ProfileActivity from './components/Profile/ProfileActivity.vue';
-import RecommendedUsers from './components/Profile/RecommendedUsers.vue';
-import RecommendedItems from './components/Profile/RecommendedItems.vue';
+import SidebarUsers from './components/Profile/SidebarUsers.vue';
+import SidebarItems from './components/Profile/SidebarItems.vue';
 
 const pinia = createPinia();
 
@@ -46,8 +46,8 @@ const components = {
 	'chilifresh-reviews': ReviewsPage,
 	'edit-profile-page': EditProfilePage,
 	'profile-activity': ProfileActivity,
-	'recommended-users': RecommendedUsers,
-	'recommended-items': RecommendedItems,
+	'sidebar-users': SidebarUsers,
+	'sidebar-items': SidebarItems,
 };
 
 function mount(element, componentName, props) {

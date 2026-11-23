@@ -28,6 +28,34 @@
 					</div>
 				</div>
 				<div class="panel active">
+					<a data-toggle="collapse" href="#followedUsersPanel" aria-label="{translate text='Users I Follow' inAttribute=true isPublicFacing=true}">
+						<div class="panel-heading">
+							<div class="panel-title">
+								{translate text="Users I Follow" isPublicFacing=true}
+							</div>
+						</div>
+					</a>
+					<div id="followedUsersPanel" class="panel-collapse collapse in">
+						<div class="panel-body">
+							<div data-chilifresh-component="sidebar-users" data-props='{ldelim}"list":"followed"{rdelim}'></div>
+						</div>
+					</div>
+				</div>
+				<div class="panel active">
+					<a data-toggle="collapse" href="#followedItemsPanel" aria-label="{translate text='Items I Follow' inAttribute=true isPublicFacing=true}">
+						<div class="panel-heading">
+							<div class="panel-title">
+								{translate text="Items I Follow" isPublicFacing=true}
+							</div>
+						</div>
+					</a>
+					<div id="followedItemsPanel" class="panel-collapse collapse in">
+						<div class="panel-body">
+							<div data-chilifresh-component="sidebar-items" data-props='{ldelim}"list":"followed","recordSource":"{$chiliPacRecordSource|escape:javascript}","recordUrlComponent":"{$chiliPacRecordUrlComponent|escape:javascript}"{rdelim}'></div>
+						</div>
+					</div>
+				</div>
+				<div class="panel active">
 					<a data-toggle="collapse" href="#recommendedUsersPanel" aria-label="{translate text='Recommended Users' inAttribute=true isPublicFacing=true}">
 						<div class="panel-heading">
 							<div class="panel-title">
@@ -37,7 +65,7 @@
 					</a>
 					<div id="recommendedUsersPanel" class="panel-collapse collapse in">
 						<div class="panel-body">
-							<div data-chilifresh-component="recommended-users"></div>
+							<div data-chilifresh-component="sidebar-users" data-props='{ldelim}"list":"recommended"{rdelim}'></div>
 						</div>
 					</div>
 				</div>
@@ -51,7 +79,7 @@
 					</a>
 					<div id="recommendedItemsPanel" class="panel-collapse collapse in">
 						<div class="panel-body">
-							<div data-chilifresh-component="recommended-items" data-props='{ldelim}"recordSource":"{$chiliPacRecordSource|escape:javascript}","recordUrlComponent":"{$chiliPacRecordUrlComponent|escape:javascript}"{rdelim}'></div>
+							<div data-chilifresh-component="sidebar-items" data-props='{ldelim}"list":"recommended","recordSource":"{$chiliPacRecordSource|escape:javascript}","recordUrlComponent":"{$chiliPacRecordUrlComponent|escape:javascript}"{rdelim}'></div>
 						</div>
 					</div>
 				</div>

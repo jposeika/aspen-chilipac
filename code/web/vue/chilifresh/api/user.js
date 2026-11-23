@@ -7,6 +7,10 @@ export default class UserApi {
 		return this.client.get('user/connections', { params })
 	}
 
+	followed() {
+		return this.client.get('user/followed')
+	}
+
 	recommended() {
 		return this.client.get('user/recommended')
 	}

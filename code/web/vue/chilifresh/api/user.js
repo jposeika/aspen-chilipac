@@ -8,6 +8,19 @@ export default class UserApi {
 		return this.client.get(`user/${encodeURIComponent(userId)}`)
 	}
 
+	// Whether the logged in user follows userId: { following: { [userId]: bool } }
+	following(userId) {
+		return this.client.get(`user/${encodeURIComponent(userId)}/following`)
+	}
+
+	follow(userId) {
+		return this.client.put(`user/${encodeURIComponent(userId)}/following`)
+	}
+
+	unfollow(userId) {
+		return this.client.delete(`user/${encodeURIComponent(userId)}/following`)
+	}
+
 	connections(params) {
 		return this.client.get('user/connections', { params })
 	}

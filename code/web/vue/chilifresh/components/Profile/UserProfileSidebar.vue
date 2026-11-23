@@ -5,12 +5,14 @@
 			<template v-else>{{ initials(user.nickname) }}</template>
 		</span>
 		<h2 class="userProfileSidebar__nickname">{{ user.nickname }}</h2>
+		<FollowUserButton v-if="user.privacy?.can_follow !== false" :user-id="user.id" />
 	</div>
 </template>
 
 <script setup>
 import { computed } from 'vue';
 import { useUserProfileStore } from '@/store/userProfile';
+import FollowUserButton from './FollowUserButton.vue';
 
 // Loading is started by the main UserProfile component; this only reads the store.
 const store = useUserProfileStore();

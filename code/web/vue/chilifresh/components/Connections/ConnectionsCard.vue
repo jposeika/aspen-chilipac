@@ -14,8 +14,6 @@
 					v-for="booklist in booklists"
 					:key="booklist.key"
 					:href="booklist.url"
-					:target="booklist.url ? '_blank' : null"
-					:rel="booklist.url ? 'noopener' : null"
 				>
 					<span class="connections__tile" :style="tileStyle(booklist.user)">
 						<img
@@ -176,7 +174,7 @@ async function loadBooklists() {
 	booklists.value = listOf(response).map((booklist, index) => ({
 		key: booklist.id || `booklist-${index}`,
 		name: booklist.name || booklist.title || '',
-		url: booklist.public_url || booklist.url || null,
+		url: booklist.id ? `/Booklist/${encodeURIComponent(booklist.id)}` : null,
 		user: normalizeUser(booklist.author || booklist.user),
 		age: timeAgo(booklist.updated || booklist.created || booklist.date),
 	}));

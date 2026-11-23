@@ -3,6 +3,11 @@ export default class UserApi {
 		this.client = client
 	}
 
+	// Public profile of any user; 404 when the user does not exist, 403 when the profile is not public
+	get(userId) {
+		return this.client.get(`user/${encodeURIComponent(userId)}`)
+	}
+
 	connections(params) {
 		return this.client.get('user/connections', { params })
 	}

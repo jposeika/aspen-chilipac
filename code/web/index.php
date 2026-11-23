@@ -1116,9 +1116,17 @@ function loadModuleActionId() {
 		$_REQUEST['id'] = $matches[3];
 	} elseif (preg_match("~(Profile)/([^/?]+)(\?.+)?~", $requestURI, $matches)) {
 		$_GET['module'] = $matches[1];
-		$_GET['action'] = $matches[2];
 		$_REQUEST['module'] = $matches[1];
-		$_REQUEST['action'] = $matches[2];
+		if (preg_match('/^\w+$/', $matches[2]) && file_exists(ROOT_DIR . '/services/Profile/' . $matches[2] . '.php')) {
+			$_GET['action'] = $matches[2];
+			$_REQUEST['action'] = $matches[2];
+		} else {
+			//Anything that is not a profile page is a ChiliPAC user id, e.g. /Profile/4mMAn
+			$_GET['action'] = 'User';
+			$_GET['id'] = $matches[2];
+			$_REQUEST['action'] = 'User';
+			$_REQUEST['id'] = $matches[2];
+		}
 	} elseif (preg_match("~(Profile)/?~", $requestURI, $matches)) {
 		$_GET['module'] = $matches[1];
 		$_GET['action'] = 'Home';

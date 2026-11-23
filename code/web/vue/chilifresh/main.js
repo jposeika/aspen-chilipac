@@ -22,6 +22,8 @@ import EditProfilePage from './components/Profile/EditProfilePage.vue';
 import ProfileActivity from './components/Profile/ProfileActivity.vue';
 import SidebarUsers from './components/Profile/SidebarUsers.vue';
 import SidebarItems from './components/Profile/SidebarItems.vue';
+import UserProfile from './components/Profile/UserProfile.vue';
+import UserProfileSidebar from './components/Profile/UserProfileSidebar.vue';
 
 const pinia = createPinia();
 
@@ -48,6 +50,8 @@ const components = {
 	'profile-activity': ProfileActivity,
 	'sidebar-users': SidebarUsers,
 	'sidebar-items': SidebarItems,
+	'user-profile': UserProfile,
+	'user-profile-sidebar': UserProfileSidebar,
 };
 
 function mount(element, componentName, props) {

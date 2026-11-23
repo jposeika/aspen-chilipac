@@ -77,7 +77,7 @@ export default class BooklistApi {
 		if (user === null) {
 			return this.client.get("booklist/latest")
 		} else {
-			return this.client.get(`user/${user}/booklist/latest`)
+			return this.client.get(`user/${encodeURIComponent(user)}/booklist/latest`)
 		}
 	}
 

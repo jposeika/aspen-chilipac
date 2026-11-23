@@ -4,6 +4,7 @@ import ChiliPacPanel from './components/ChiliPacPanel.vue';
 import InitLists from './components/InitLists.vue';
 import BooklistButton from './components/Booklist/BooklistButton.vue';
 import BookshelfButton from './components/Bookshelf/BookshelfButton.vue';
+import FollowItemButton from './components/Bibs/FollowItemButton.vue';
 import MyBooklistsPage from './components/Booklist/MyBooklistsPage.vue';
 import MyBooklist from './components/Booklist/MyBooklist.vue';
 import MyLatestBooklists from './components/Booklist/MyLatestBooklists.vue';
@@ -33,6 +34,7 @@ const components = {
 	'init-lists': InitLists,
 	'booklist-button': BooklistButton,
 	'bookshelf-button': BookshelfButton,
+	'follow-item-button': FollowItemButton,
 	'my-booklists-page': MyBooklistsPage,
 	'my-booklist': MyBooklist,
 	'my-latest-booklists': MyLatestBooklists,

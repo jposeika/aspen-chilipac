@@ -56,6 +56,10 @@ if (!$setting->chiliPacEnabled) {
 	$backgroundProcess->endProcess('ChiliPAC is not enabled for this setting');
 	die();
 }
+if (empty($setting->chiliPacImportSecret)) {
+	$backgroundProcess->endProcess('The ChiliPAC import secret is not set');
+	die();
+}
 $api = ChilipacApi::forSetting($setting);
 if ($api === null || !$api->checkCredentials()) {
 	$backgroundProcess->endProcess('The ChiliPAC API key was rejected by ChiliFresh');
@@ -141,7 +145,6 @@ foreach ($users as $user) {
 			}
 		}
 		$bibMap = ChilipacApi::getBibMapForGroupedWorks($permanentIds);
-		$numEntriesForUser = 0;
 		foreach ($entries as $entry) {
 			if ($entry['source'] != 'GroupedWork' || empty($bibMap[$entry['sourceId']]) || !isset($booklists[$entry['listId']])) {
 				$numEntriesSkipped++;
@@ -153,26 +156,41 @@ foreach ($users as $user) {
 				'author' => $entry['author'] ?? '',
 				'annotation' => $entry['notes'] ?? '',
 			];
-			$numEntriesForUser++;
 		}
 
-		$imported = $api->importBooklists($user['unique_ils_id'], $user['ils_barcode'], array_values($booklists));
-		if ($imported === null) {
-			$numUsersFailed++;
-			$backgroundProcess->addNote("Could not import lists for user {$user['id']} (HTTP {$api->getResponseCode()})");
-			continue;
-		}
-		foreach ($imported as $listId => $booklistId) {
-			if (isset($booklists[$listId])) {
-				$markMigratedStmt->execute([$booklistId, $listId, $user['id']]);
-				$numListsMigrated++;
+		$userFailed = false;
+		foreach (ChilipacApi::batchBooklists($booklists) as $batch) {
+			$imported = $api->importBooklists($user['unique_ils_id'], $user['ils_barcode'], $batch);
+			if ($imported === null && $api->getResponseCode() == 403) {
+				//The import secret is wrong, so every other user would fail too. Clear the started
+				//marker so the migration starts again once the setting is saved with the right secret.
+				$resetStmt = $aspen_db->prepare("UPDATE chilifresh_settings SET chiliPacListMigrationStarted = NULL WHERE id = ?");
+				$resetStmt->execute([$setting->id]);
+				$backgroundProcess->endProcess("Stopped: ChiliFresh rejected the ChiliPAC import secret. Migrated $numListsMigrated lists before stopping. Correct the secret in the ChiliFresh settings and save to start again.");
+				die();
+			}
+			if ($imported === null) {
+				$userFailed = true;
+				$backgroundProcess->addNote("Could not import " . count($batch) . " lists for user {$user['id']} (HTTP {$api->getResponseCode()})");
+				continue;
+			}
+			$numImported = 0;
+			foreach ($batch as $booklist) {
+				$listId = $booklist['external_id'];
+				if (isset($imported[$listId])) {
+					$markMigratedStmt->execute([$imported[$listId], $listId, $user['id']]);
+					$numImported++;
+					$numEntriesMigrated += count($booklist['items']);
+				}
+			}
+			$numListsMigrated += $numImported;
+			if ($numImported < count($batch)) {
+				$userFailed = true;
+				$backgroundProcess->addNote("ChiliPAC imported $numImported of " . count($batch) . " lists for user {$user['id']}");
 			}
 		}
-		if (count($imported) == count($booklists)) {
-			$numEntriesMigrated += $numEntriesForUser;
-		} else {
+		if ($userFailed) {
 			$numUsersFailed++;
-			$backgroundProcess->addNote("ChiliPAC imported " . count($imported) . " of " . count($booklists) . " lists for user {$user['id']}");
 		}
 	} catch (Exception $e) {
 		$numUsersFailed++;

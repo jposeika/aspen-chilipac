@@ -9,12 +9,13 @@ class ChiliFreshSetting extends DataObject
 	public $genericArtCode;
 	public $chiliPacEnabled;
 	public $chiliPacApiKey;
+	public $chiliPacImportSecret;
 	public $chiliPacListMigrationStarted;
 
 	private $_libraries;
 
 	function getEncryptedFieldNames(): array {
-		return ['chiliPacApiKey'];
+		return ['chiliPacApiKey', 'chiliPacImportSecret'];
 	}
 
 	public function getNumericColumnNames(): array {
@@ -79,6 +80,14 @@ class ChiliFreshSetting extends DataObject
 				'hideInLists' => true,
 				'serverValidation' => 'validateChiliPacApiKey',
 			],
+			'chiliPacImportSecret' => [
+				'property' => 'chiliPacImportSecret',
+				'type' => 'storedPassword',
+				'label' => 'ChiliPAC Import Secret',
+				'description' => 'The secret supplied by ChiliFresh for importing lists. Patrons\' Aspen lists are copied to ChiliPAC booklists once ChiliPAC is enabled and this is set.',
+				'required' => false,
+				'hideInLists' => true,
+			],
 			'libraries' => [
 				'property' => 'libraries',
 				'type' => 'multiSelect',
@@ -136,7 +145,7 @@ class ChiliFreshSetting extends DataObject
 			return $result;
 		}
 		require_once ROOT_DIR . '/sys/Enrichment/ChilipacApi.php';
-		$api = new ChilipacApi(ChilipacApi::BASE_URL, $this->chiliPacApiKey);
+		$api = new ChilipacApi(ChilipacApi::getBaseUrl(), $this->chiliPacApiKey);
 		if (!$api->checkCredentials()) {
 			$result['validatedOk'] = false;
 			$result['errors'][] = translate([
@@ -167,11 +176,12 @@ class ChiliFreshSetting extends DataObject
 
 	/**
 	 * Aspen lists are hidden while ChiliPAC is enabled, so the first time ChiliPAC is turned
-	 * on, copy everyone's lists to ChiliPAC booklists in the background. This only happens
-	 * once per setting; the job skips lists that were already migrated.
+	 * on, copy everyone's lists to ChiliPAC booklists in the background. This waits until the
+	 * import secret is set, since ChiliFresh rejects imports without it. It only happens once
+	 * per setting; the job skips lists that were already migrated.
 	 */
 	private function startListMigrationIfNeeded() : void {
-		if (!$this->chiliPacEnabled || empty($this->chiliPacApiKey) || !empty($this->chiliPacListMigrationStarted)) {
+		if (!$this->chiliPacEnabled || empty($this->chiliPacApiKey) || empty($this->chiliPacImportSecret) || !empty($this->chiliPacListMigrationStarted)) {
 			return;
 		}
 		require_once ROOT_DIR . '/sys/Utils/SystemUtils.php';

@@ -360,6 +360,9 @@ class UInterface extends Smarty {
 		$this->assign('chiliPacHashId', $_SESSION['chiliPacHashId'] ?? '');
 		$this->assign('chiliPacStaff', $_SESSION['chiliPacStaff'] ?? false);
 		if ($chiliPacEnabled) {
+			require_once ROOT_DIR . '/sys/Enrichment/ChilipacApi.php';
+			$this->assign('chiliPacApiUrl', ChilipacApi::getBaseUrl());
+
 			//Bust browser cache whenever the built ChiliPAC bundle changes
 			$chiliPacBundle = ROOT_DIR . '/interface/themes/responsive/js/lib/chilifresh-components.min.js';
 			$this->assign('chiliPacAssetVersion', file_exists($chiliPacBundle) ? filemtime($chiliPacBundle) : 0);

@@ -26,7 +26,7 @@
 		<script>
 			window.ChiliPAC = {ldelim}
 				key: '{$chiliPacApiKey|escape:javascript}',
-				baseUrl: 'https://api.chilifresh.com/api/',
+				baseUrl: '{$chiliPacApiUrl|escape:javascript}/',
 				token: '{$chiliPacToken|escape:javascript}',
 				hashId: '{$chiliPacHashId|escape:javascript}',
 				staff: {if !empty($chiliPacStaff)}true{else}false{/if},

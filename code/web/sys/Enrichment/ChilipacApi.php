@@ -7,20 +7,32 @@ class ChilipacApi {
 
 	const BASE_URL = 'https://api.chilifresh.com/api';
 
+	/** Seconds to wait for an import, which takes much longer than other requests */
+	const IMPORT_TIMEOUT = 60;
+	/** Limits for a single import request, see batchBooklists() */
+	const MAX_ITEMS_PER_IMPORT = 200;
+	const MAX_LISTS_PER_IMPORT = 20;
+
 	private string $baseUrl;
 	private string $apiKey;
+	private ?string $importSecret;
 	private CurlWrapper $client;
 
-	public function __construct(string $baseUrl, string $apiKey) {
+	public function __construct(string $baseUrl, string $apiKey, ?string $importSecret = null) {
 		$this->baseUrl = rtrim($baseUrl, '/');
 		$this->apiKey = $apiKey;
+		$this->importSecret = $importSecret;
 
 		$this->client = new CurlWrapper();
-		$this->client->addCustomHeaders([
-			'Client-Key: ' . $apiKey,
+		$this->client->addCustomHeaders($this->getDefaultHeaders(), true);
+	}
+
+	private function getDefaultHeaders(): array {
+		return [
+			'Client-Key: ' . $this->apiKey,
 			'Accept: application/json',
 			'Content-Type: application/json',
-		], false);
+		];
 	}
 
 	public function get(string $uri, array $params = []): ?array {
@@ -195,8 +207,13 @@ class ChilipacApi {
 	 * Map grouped work permanent ids to the ILS bib ids ChiliPAC identifies titles by.
 	 * Results are memoized per request since several parts of a page ask for the same works.
 	 *
+	 * Only records from an ILS indexing profile count, since ChiliPAC does not know the ids of
+	 * eContent or side loaded records. A work can have several bibs; the same one is always
+	 * picked: records in the search index first, then the lowest bib id. Comparing the length
+	 * before the value sorts numeric ids as numbers, with or without a prefix.
+	 *
 	 * @param string[] $permanentIds Grouped work permanent ids.
-	 * @return array Permanent id => bib id, omitting works with no primary identifier.
+	 * @return array Permanent id => bib id, omitting works with no ILS record.
 	 */
 	public static function getBibMapForGroupedWorks(array $permanentIds): array {
 		global $aspen_db;
@@ -209,7 +226,10 @@ class ChilipacApi {
 				"SELECT gw.permanent_id, gwpi.identifier
 				FROM grouped_work gw
 				JOIN grouped_work_primary_identifiers gwpi ON gw.id = gwpi.grouped_work_id
-				WHERE gw.permanent_id IN ($placeholders)"
+				JOIN indexing_profiles ip ON ip.name = gwpi.type
+				LEFT JOIN grouped_work_records gwr ON gwr.groupedWorkId = gw.id AND gwr.recordIdentifier = gwpi.identifier
+				WHERE gw.permanent_id IN ($placeholders)
+				ORDER BY gwr.id IS NULL, ip.id, LENGTH(gwpi.identifier), gwpi.identifier"
 			);
 			$stmt->execute($idsToLookUp);
 			//Remember the misses too so we don't look them up again later in the request
@@ -292,8 +312,38 @@ class ChilipacApi {
 	}
 
 	/**
+	 * Split booklists into batches small enough to import in one request. A list is never
+	 * split, because ChiliFresh skips lists it already has instead of adding to them, so a
+	 * list over the item limit gets a request of its own.
+	 *
+	 * @param array $booklists Booklists as passed to importBooklists().
+	 * @return array[] Batches of booklists.
+	 */
+	public static function batchBooklists(array $booklists): array {
+		$batches = [];
+		$batch = [];
+		$numItems = 0;
+		foreach ($booklists as $booklist) {
+			$numItemsInList = count($booklist['items']);
+			if (!empty($batch) && (count($batch) >= self::MAX_LISTS_PER_IMPORT || $numItems + $numItemsInList > self::MAX_ITEMS_PER_IMPORT)) {
+				$batches[] = $batch;
+				$batch = [];
+				$numItems = 0;
+			}
+			$batch[] = $booklist;
+			$numItems += $numItemsInList;
+		}
+		if (!empty($batch)) {
+			$batches[] = $batch;
+		}
+		return $batches;
+	}
+
+	/**
 	 * Import a patron's lists as ChiliPAC booklists. The patron is identified by their ILS
-	 * patron id, since there is no patron session to act on behalf of.
+	 * patron id, since there is no patron session to act on behalf of. ChiliFresh requires the
+	 * import secret for this call because the API key alone is not private to the server. A
+	 * missing or wrong secret is rejected with a 403.
 	 *
 	 * @param string $patronId The patron's id within the ILS (user.unique_ils_id).
 	 * @param string|null $barcode The patron's barcode, as a fallback for matching the patron.
@@ -301,11 +351,20 @@ class ChilipacApi {
 	 * @return array|null external_id => ChiliPAC booklist id, or null if the request failed.
 	 */
 	public function importBooklists(string $patronId, ?string $barcode, array $booklists): ?array {
-		$response = $this->post('import/booklists', [
-			'patron_id' => $patronId,
-			'barcode' => $barcode,
-			'booklists' => $booklists,
-		]);
+		//Only send the secret with this call, not with every request made by this object
+		$this->client->addCustomHeaders(array_merge($this->getDefaultHeaders(), ['Import-Secret: ' . $this->importSecret]), true);
+		$defaultTimeout = $this->client->timeout;
+		$this->client->setTimeout(self::IMPORT_TIMEOUT);
+		try {
+			$response = $this->post('import/booklists', [
+				'patron_id' => $patronId,
+				'barcode' => $barcode,
+				'booklists' => $booklists,
+			]);
+		} finally {
+			$this->client->setTimeout($defaultTimeout);
+			$this->client->addCustomHeaders($this->getDefaultHeaders(), true);
+		}
 		$responseCode = $this->getResponseCode();
 		if ($response === null || $responseCode < 200 || $responseCode >= 300) {
 			return null;
@@ -319,11 +378,20 @@ class ChilipacApi {
 		return $imported;
 	}
 
+	/**
+	 * The ChiliPAC API url without a trailing slash. Development sites can point at another
+	 * server by setting apiUrl in the [ChiliPAC] section of their config.ini.
+	 */
+	public static function getBaseUrl(): string {
+		global $configArray;
+		return rtrim($configArray['ChiliPAC']['apiUrl'] ?? self::BASE_URL, '/');
+	}
+
 	public static function forSetting(ChiliFreshSetting $setting): ?self {
 		if (empty($setting->chiliPacApiKey)) {
 			return null;
 		}
-		return new self(self::BASE_URL, $setting->chiliPacApiKey);
+		return new self(self::getBaseUrl(), $setting->chiliPacApiKey, $setting->chiliPacImportSecret);
 	}
 
 	public static function forLibrary(): ?self {

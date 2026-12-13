@@ -514,6 +514,14 @@ function getUpdates26_05_00(): array {
 				"ALTER TABLE user_list ADD COLUMN chiliPacBooklistId VARCHAR(50) DEFAULT NULL",
 			],
 		], //chilipac_list_migration
+		'chilipac_import_secret' => [
+			'title' => 'ChiliPAC Import Secret',
+			'description' => 'Add the secret ChiliFresh requires for importing lists to ChiliPAC',
+			'continueOnError' => false,
+			'sql' => [
+				"ALTER TABLE chilifresh_settings ADD COLUMN chiliPacImportSecret VARCHAR(500) DEFAULT NULL",
+			],
+		], //chilipac_import_secret
 	];
 }
 

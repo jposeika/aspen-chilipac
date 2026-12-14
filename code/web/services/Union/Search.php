@@ -49,7 +49,7 @@ class Union_Search extends ResultsAction {
 			$interface->assign('action', $action);
 			$this->searchResultsAction = new OpenArchives_Results();
 			$this->searchResultsAction->launch();
-		} elseif ($searchSource == 'lists' && !empty($interface->getVariable('chiliPacEnabled'))) {
+		} elseif ($searchSource == 'lists' && $interface->hasChiliPacFeature('booklists')) {
 			//ChiliPAC booklists replace Aspen's user lists in the search box
 			$lookfor = $_REQUEST['lookfor'] ?? '';
 			header('Location: /Booklists/Search' . (strlen($lookfor) > 0 ? '?s=' . urlencode($lookfor) : ''));

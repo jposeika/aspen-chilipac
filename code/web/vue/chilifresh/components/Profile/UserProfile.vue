@@ -19,21 +19,25 @@
 
 		<template v-else-if="store.user">
 			<UsersLatestBooklists
+				v-if="hasFeature('booklists')"
 				:user="store.user.id"
 				:nickname="store.user.nickname"
 				:record-source="recordSource"
 				:record-url-component="recordUrlComponent"
 			/>
 
-			<h1>{{ store.user.nickname ? `What's new with ${store.user.nickname}?` : "What's new?" }}</h1>
-			<p v-if="!activities.length">There is no recent activity yet.</p>
-			<ActivityList v-else :activities="activities" />
+			<template v-if="hasFeature('activity')">
+				<h1>{{ store.user.nickname ? `What's new with ${store.user.nickname}?` : "What's new?" }}</h1>
+				<p v-if="!activities.length">There is no recent activity yet.</p>
+				<ActivityList v-else :activities="activities" />
+			</template>
 		</template>
 	</div>
 </template>
 
 <script setup>
 import { computed, watch, onMounted } from 'vue';
+import { hasFeature } from '@/features';
 import { useUserProfileStore } from '@/store/userProfile';
 import UsersLatestBooklists from '@/components/Booklist/UsersLatestBooklists.vue';
 import ActivityList from './ActivityList.vue';

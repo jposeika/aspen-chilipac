@@ -56,12 +56,16 @@ class ChiliPacCarousels {
 			$result['highestRated'] = $highestRated['items'] ?? [];
 		}
 
-		$trending = $this->loadCached('trending', function (ChilipacApi $api) {
-			$bibs = $api->getTrendingBibs();
-			return $bibs === null ? null : ['items' => $bibs];
-		});
-		if ($trending !== null) {
-			$result['trending'] = $trending['items'] ?? [];
+		//Trending titles are based on patron activity, which is not part of every plan.
+		global $interface;
+		if ($interface->hasChiliPacFeature('activity')) {
+			$trending = $this->loadCached('trending', function (ChilipacApi $api) {
+				$bibs = $api->getTrendingBibs();
+				return $bibs === null ? null : ['items' => $bibs];
+			});
+			if ($trending !== null) {
+				$result['trending'] = $trending['items'] ?? [];
+			}
 		}
 
 		return $result;

@@ -24,7 +24,7 @@
 							{translate text='Add a Review' isPublicFacing=true}
 						</button>
 					{/if}
-					{if empty($chiliPacEnabled) && ($showFavorites == 1)}
+					{if empty($chiliPacFeatures.booklists) && ($showFavorites == 1)}
 						<button onclick="return AspenDiscovery.Account.showSaveToListForm(this, 'GroupedWork', '{$recordDriver->getPermanentId()|escape}');" onkeypress="return AspenDiscovery.Account.showSaveToListForm(this, 'GroupedWork', '{$recordDriver->getPermanentId()|escape}');" class="btn btn-sm btn-tools addToListBtn">{translate text="Add to List" isPublicFacing=true}</button>
 					{/if}
 				{/if}

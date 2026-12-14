@@ -12,8 +12,8 @@ class Booklists_Search extends Action {
 		parent::__construct($isStandalonePage);
 
 		global $interface;
-		//This page only exists when ChiliPAC is enabled for the library.
-		if (empty($interface->getVariable('chiliPacEnabled'))) {
+		//This page only exists when the library's ChiliPAC plan includes booklists.
+		if (!$interface->hasChiliPacFeature('booklists')) {
 			$interface->assign('module', 'Error');
 			$interface->assign('action', 'Handle404');
 			require_once ROOT_DIR . '/services/Error/Handle404.php';

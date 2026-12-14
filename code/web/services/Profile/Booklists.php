@@ -3,6 +3,7 @@
 require_once ROOT_DIR . '/services/Profile/Profile.php';
 
 class Profile_Booklists extends Profile {
+	protected ?string $requiredFeature = 'booklists';
 	private string $booklistId = '';
 
 	function launch() : void {

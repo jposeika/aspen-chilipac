@@ -27,9 +27,9 @@
 							{/foreach}
 							{/if}
 							{if !empty($chiliPacEnabled) && !empty($chiliPacBibId)}
-								<div data-chilifresh-component="booklist-button" data-props='{ldelim}"id":"{$chiliPacBibId|escape:javascript}","source":"details"{rdelim}'></div>
-								<div data-chilifresh-component="bookshelf-button" data-props='{ldelim}"id":"{$chiliPacBibId|escape:javascript}","source":"details"{rdelim}'></div>
-								<div data-chilifresh-component="follow-item-button" data-props='{ldelim}"id":"{$chiliPacBibId|escape:javascript}","source":"details"{rdelim}'></div>
+								{if !empty($chiliPacFeatures.booklists)}<div data-chilifresh-component="booklist-button" data-props='{ldelim}"id":"{$chiliPacBibId|escape:javascript}","source":"details"{rdelim}'></div>{/if}
+								{if !empty($chiliPacFeatures.bookshelves)}<div data-chilifresh-component="bookshelf-button" data-props='{ldelim}"id":"{$chiliPacBibId|escape:javascript}","source":"details"{rdelim}'></div>{/if}
+								{if !empty($chiliPacFeatures.following)}<div data-chilifresh-component="follow-item-button" data-props='{ldelim}"id":"{$chiliPacBibId|escape:javascript}","source":"details"{rdelim}'></div>{/if}
 							{/if}
 						</div>
 					</div>

@@ -3,7 +3,7 @@
 	{* Loads ChiliFresh ratings for every result on the page in a single request *}
 	<div data-chilifresh-component="init-ratings" data-props='{ldelim}"works": {$chiliPacIsbnMap}{rdelim}'></div>
 {/if}
-{if !empty($chiliPacEnabled) && !empty($chiliPacBibIds)}
+{if (!empty($chiliPacFeatures.booklists) || !empty($chiliPacFeatures.bookshelves)) && !empty($chiliPacBibIds)}
 	<div data-chilifresh-component="init-lists" data-props='{ldelim}"bibs": {$chiliPacBibIds}{rdelim}'></div>
 {/if}
 <div id="searchInfo">

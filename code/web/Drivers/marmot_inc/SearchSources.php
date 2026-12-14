@@ -43,7 +43,7 @@ class SearchSources {
 		}
 		//The ChiliPAC booklist search that replaces lists only does a keyword search
 		global $interface;
-		if ($source == 'lists' && !empty($interface) && !empty($interface->getVariable('chiliPacEnabled')) && is_object($searchObject)) {
+		if ($source == 'lists' && !empty($interface) && $interface->hasChiliPacFeature('booklists') && is_object($searchObject)) {
 			$keywordIndex = $searchObject->getDefaultIndex();
 			return [$keywordIndex => $searchObject->getSearchIndexes()[$keywordIndex]];
 		}
@@ -249,12 +249,12 @@ class SearchSources {
 				}
 			}
 
-			//With ChiliPAC, searching lists goes to the ChiliPAC booklist search instead (see Union_Search)
+			//With ChiliPAC booklists, searching lists goes to the ChiliPAC booklist search instead (see Union_Search)
 			global $interface;
-			$chiliPacEnabled = !empty($interface) && !empty($interface->getVariable('chiliPacEnabled'));
+			$chiliPacBooklists = !empty($interface) && $interface->hasChiliPacFeature('booklists');
 			$searchOptions['lists'] = [
-				'name' => $chiliPacEnabled ? 'Booklists' : 'Lists',
-				'description' => $chiliPacEnabled ? 'Booklists' : 'User Lists',
+				'name' => $chiliPacBooklists ? 'Booklists' : 'Lists',
+				'description' => $chiliPacBooklists ? 'Booklists' : 'User Lists',
 				'catalogType' => 'lists',
 				'hasAdvancedSearch' => false,
 			];

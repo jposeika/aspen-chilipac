@@ -60,7 +60,7 @@
 					<a href="/MyAccount/MyRatings">{translate text='Titles You Rated' isPublicFacing=true}</a>
 				</div>
 			{/if}
-			{if $showFavorites == 1 && empty($chiliPacEnabled)}{* ChiliPAC booklists replace Aspen lists *}
+			{if $showFavorites == 1 && empty($chiliPacFeatures.booklists)}{* ChiliPAC booklists replace Aspen lists *}
 				<div class="header-menu-option" >
 					<a href="/MyAccount/Lists">{translate text='Your Lists' isPublicFacing=true}</a>
 				</div>

@@ -1,12 +1,17 @@
 <template>
 	<div class="reviewCard">
 		<div class="reviewCard__header">
-			<a v-if="author && author.id" :href="`/Profile/${author.id}`" class="reviewCard__author">
+			<component
+				:is="hasFeature('profiles') ? 'a' : 'span'"
+				v-if="author && author.id"
+				:href="hasFeature('profiles') ? `/Profile/${author.id}` : null"
+				class="reviewCard__author"
+			>
 				<div class="reviewCard__image" v-if="author.avatar">
 					<img :src="author.avatar" alt="" />
 				</div>
 				<span>{{ author.nickname }}</span>
-			</a>
+			</component>
 			<span v-else class="reviewCard__author">{{ (author && author.nickname) || 'Library Reader' }}</span>
 
 			<StarRating
@@ -32,6 +37,7 @@
 
 <script setup>
 import { ref, computed } from 'vue';
+import { hasFeature } from '@/features';
 import StarRating from './StarRating.vue';
 import { formatReviewDate } from './reviewSummary';
 

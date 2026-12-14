@@ -25,7 +25,7 @@ class Booklist_DownloadPDF extends Action {
 		parent::__construct($isStandalonePage);
 
 		global $interface;
-		if (empty($interface->getVariable('chiliPacEnabled'))) {
+		if (!$interface->hasChiliPacFeature('booklists')) {
 			$this->handle404();
 		}
 	}

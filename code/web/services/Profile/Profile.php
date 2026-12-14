@@ -6,13 +6,15 @@
  */
 abstract class Profile extends Action {
 	protected bool $requireLogin = true;
+	//The ChiliPAC feature a page belongs to, or null if every plan includes it.
+	protected ?string $requiredFeature = null;
 
 	function __construct($isStandalonePage = false) {
 		parent::__construct($isStandalonePage);
 
 		global $interface;
-		//These pages only exist when ChiliPAC is enabled for the library.
-		if (empty($interface->getVariable('chiliPacEnabled'))) {
+		//These pages only exist when ChiliPAC is enabled and the library's plan includes them.
+		if (empty($interface->getVariable('chiliPacEnabled')) || ($this->requiredFeature !== null && !$interface->hasChiliPacFeature($this->requiredFeature))) {
 			$interface->assign('module', 'Error');
 			$interface->assign('action', 'Handle404');
 			require_once ROOT_DIR . '/services/Error/Handle404.php';

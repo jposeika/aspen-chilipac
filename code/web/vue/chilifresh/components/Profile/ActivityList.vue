@@ -7,7 +7,7 @@
 			</span>
 			<div class="profileActivity__body">
 				<div>
-					<a v-if="author(activity).id" class="profileActivity__nickname" :href="`/Profile/${encodeURIComponent(author(activity).id)}`">{{ author(activity).nickname }}</a>
+					<a v-if="author(activity).id && hasFeature('profiles')" class="profileActivity__nickname" :href="`/Profile/${encodeURIComponent(author(activity).id)}`">{{ author(activity).nickname }}</a>
 					<span v-else class="profileActivity__nickname">{{ author(activity).nickname }}</span>
 					{{ ' ' }}<span>{{ activity.description }}</span>
 				</div>
@@ -18,6 +18,8 @@
 </template>
 
 <script setup>
+import { hasFeature } from '@/features';
+
 // A list of ChiliPAC activities (avatar, nickname, description and time), shared
 // by the My Profile overview and other users' profiles.
 defineProps({

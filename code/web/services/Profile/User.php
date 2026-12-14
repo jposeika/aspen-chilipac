@@ -9,6 +9,7 @@ require_once ROOT_DIR . '/services/Profile/Profile.php';
  * wraps it in Aspen's layout.
  */
 class Profile_User extends Profile {
+	protected ?string $requiredFeature = 'profiles';
 	//ChiliPAC profiles are public, so anyone can view them.
 	protected bool $requireLogin = false;
 

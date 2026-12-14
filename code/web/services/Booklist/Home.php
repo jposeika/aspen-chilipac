@@ -16,8 +16,8 @@ class Booklist_Home extends Action {
 		parent::__construct($isStandalonePage);
 
 		global $interface;
-		//This page only exists when ChiliPAC is enabled for the library.
-		if (empty($interface->getVariable('chiliPacEnabled'))) {
+		//This page only exists when the library's ChiliPAC plan includes booklists.
+		if (!$interface->hasChiliPacFeature('booklists')) {
 			$this->handle404();
 		}
 	}

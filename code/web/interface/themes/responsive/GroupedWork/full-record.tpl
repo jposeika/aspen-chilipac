@@ -1,7 +1,7 @@
 {include file="GroupedWork/load-full-record-view-enrichment.tpl"}
 {strip}
 	<div class="col-xs-12">
-		{if !empty($chiliPacEnabled) && !empty($chiliPacBibIds)}
+		{if (!empty($chiliPacFeatures.booklists) || !empty($chiliPacFeatures.bookshelves)) && !empty($chiliPacBibIds)}
 			<div data-chilifresh-component="init-lists" data-props='{ldelim}"bibs": {$chiliPacBibIds}{rdelim}'></div>
 		{/if}
 

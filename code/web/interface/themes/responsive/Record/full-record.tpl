@@ -2,7 +2,7 @@
 
 {strip}
 	<div class="col-xs-12">
-		{if !empty($chiliPacEnabled) && !empty($chiliPacBibId)}
+		{if (!empty($chiliPacFeatures.booklists) || !empty($chiliPacFeatures.bookshelves)) && !empty($chiliPacBibId)}
 			<div data-chilifresh-component="init-lists" data-props='{ldelim}"bibs": ["{$chiliPacBibId|escape:javascript}"]{rdelim}'></div>
 		{/if}
 

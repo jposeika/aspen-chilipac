@@ -5,12 +5,13 @@
 			<template v-else>{{ initials(user.nickname) }}</template>
 		</span>
 		<h2 class="userProfileSidebar__nickname">{{ user.nickname }}</h2>
-		<FollowUserButton v-if="user.privacy?.can_follow !== false" :user-id="user.id" />
+		<FollowUserButton v-if="hasFeature('following') && user.privacy?.can_follow !== false" :user-id="user.id" />
 	</div>
 </template>
 
 <script setup>
 import { computed } from 'vue';
+import { hasFeature } from '@/features';
 import { useUserProfileStore } from '@/store/userProfile';
 import FollowUserButton from './FollowUserButton.vue';
 

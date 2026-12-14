@@ -48,9 +48,10 @@
 								:alt="author(booklist).nickname"
 								class="booklistCard__avatar"
 							/>
-							<a :href="`/Profile/${author(booklist).id}`">
+							<a v-if="hasFeature('profiles')" :href="`/Profile/${author(booklist).id}`">
 								{{ author(booklist).nickname }}
 							</a>
+							<span v-else>{{ author(booklist).nickname }}</span>
 						</div>
 						<span class="booklistCard__count">{{ booklist.item_count }} items</span>
 					</div>
@@ -93,6 +94,7 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import queryString from 'query-string';
+import { hasFeature } from '@/features';
 import { useBooklistSearchStore } from '@/store/booklistSearch';
 
 const props = defineProps({

@@ -663,8 +663,8 @@ class GroupedWork_AJAX extends JSON_Action {
 			]) . "</button></a>";
         global $offlineMode;
         global $loginAllowedWhileOffline;
-		//ChiliPAC booklists and bookshelves replace Aspen lists when it is enabled
-		if(!$showFavorites || !empty($interface->getVariable('chiliPacEnabled')) || ($offlineMode && !$loginAllowedWhileOffline)) {
+		//ChiliPAC booklists replace Aspen lists when the library's plan includes them
+		if(!$showFavorites || $interface->hasChiliPacFeature('booklists') || ($offlineMode && !$loginAllowedWhileOffline)) {
 			$buttons = "<a href='$url'><button class='modal-buttons btn btn-primary'>" . translate([
 					'text' => 'More Info',
 					'isPublicFacing' => true,

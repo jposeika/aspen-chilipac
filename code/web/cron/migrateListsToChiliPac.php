@@ -1,8 +1,8 @@
 <?php
 /**
- * Copies Aspen user lists to ChiliPAC booklists. Aspen lists are hidden while ChiliPAC is
- * enabled, so this runs in the background the first time a ChiliFresh setting is saved with
- * ChiliPAC enabled.
+ * Copies Aspen user lists to ChiliPAC booklists. Aspen lists are hidden while a library has
+ * ChiliPAC booklists, so this runs in the background the first time a ChiliFresh setting is
+ * saved with ChiliPAC enabled, or once booklists are added to the library's plan.
  *
  * Only grouped works that map to an ILS bib are migrated; other list entries are skipped.
  * Migrated lists are kept in Aspen and marked with their ChiliPAC booklist id, so running
@@ -63,6 +63,12 @@ if (empty($setting->chiliPacImportSecret)) {
 $api = ChilipacApi::forSetting($setting);
 if ($api === null || !$api->checkCredentials()) {
 	$backgroundProcess->endProcess('The ChiliPAC API key was rejected by ChiliFresh');
+	die();
+}
+
+$setting->refreshChiliPacFeatures();
+if (!$setting->getChiliPacFeatures()['booklists']) {
+	$backgroundProcess->endProcess("The library's ChiliPAC plan does not include booklists");
 	die();
 }
 
@@ -161,11 +167,18 @@ foreach ($users as $user) {
 		$userFailed = false;
 		foreach (ChilipacApi::batchBooklists($booklists) as $batch) {
 			$imported = $api->importBooklists($user['unique_ils_id'], $user['ils_barcode'], $batch);
+			if ($imported === null && $api->isFeatureUnavailable()) {
+				//The plan changed while this was running. Checking it again makes the migration start over
+				//if booklists come back; if that fails, it can be started by saving the setting.
+				$setting->retryListMigrationOnSave();
+				$setting->refreshChiliPacFeatures();
+				$backgroundProcess->endProcess("Stopped: the library's ChiliPAC plan no longer includes booklists. Migrated $numListsMigrated lists before stopping.");
+				die();
+			}
 			if ($imported === null && $api->getResponseCode() == 403) {
 				//The import secret is wrong, so every other user would fail too. Clear the started
 				//marker so the migration starts again once the setting is saved with the right secret.
-				$resetStmt = $aspen_db->prepare("UPDATE chilifresh_settings SET chiliPacListMigrationStarted = NULL WHERE id = ?");
-				$resetStmt->execute([$setting->id]);
+				$setting->retryListMigrationOnSave();
 				$backgroundProcess->endProcess("Stopped: ChiliFresh rejected the ChiliPAC import secret. Migrated $numListsMigrated lists before stopping. Correct the secret in the ChiliFresh settings and save to start again.");
 				die();
 			}

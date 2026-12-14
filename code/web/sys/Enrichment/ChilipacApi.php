@@ -9,6 +9,8 @@ class ChilipacApi {
 
 	/** Seconds to wait for an import, which takes much longer than other requests */
 	const IMPORT_TIMEOUT = 60;
+	/** Seconds to wait for the library's features, which are checked while a page loads */
+	const CLIENT_TIMEOUT = 3;
 	/** Limits for a single import request, see batchBooklists() */
 	const MAX_ITEMS_PER_IMPORT = 200;
 	const MAX_LISTS_PER_IMPORT = 20;
@@ -17,6 +19,8 @@ class ChilipacApi {
 	private string $apiKey;
 	private ?string $importSecret;
 	private CurlWrapper $client;
+	/** The code ChiliFresh gave for the error of the most recent request, if any */
+	private ?string $errorCode = null;
 
 	public function __construct(string $baseUrl, string $apiKey, ?string $importSecret = null) {
 		$this->baseUrl = rtrim($baseUrl, '/');
@@ -73,11 +77,38 @@ class ChilipacApi {
 	}
 
 	private function decode(string|bool $response): ?array {
+		$this->errorCode = null;
 		if ($response === false || $response === '') {
 			return null;
 		}
 		$decoded = json_decode($response, true);
-		return is_array($decoded) ? $decoded : null;
+		if (!is_array($decoded)) {
+			return null;
+		}
+		$this->errorCode = is_string($decoded['code'] ?? null) ? $decoded['code'] : null;
+		return $decoded;
+	}
+
+	/**
+	 * Whether the most recent request was rejected because the library's plan does not include
+	 * the feature. Other 403 responses mean something else, see getResponseCode().
+	 */
+	public function isFeatureUnavailable(): bool {
+		return $this->getResponseCode() == 403 && $this->errorCode === 'feature_not_available';
+	}
+
+	/**
+	 * The plan of the library and the features it includes. Check getResponseCode() to tell a
+	 * server without this endpoint (404) from one that could not be reached.
+	 */
+	public function getClient(): ?array {
+		$defaultTimeout = $this->client->timeout;
+		$this->client->setTimeout(self::CLIENT_TIMEOUT);
+		try {
+			return $this->get('client');
+		} finally {
+			$this->client->setTimeout($defaultTimeout);
+		}
 	}
 
 	public function login(string $barcode, string $pin): ?array {
@@ -343,7 +374,8 @@ class ChilipacApi {
 	 * Import a patron's lists as ChiliPAC booklists. The patron is identified by their ILS
 	 * patron id, since there is no patron session to act on behalf of. ChiliFresh requires the
 	 * import secret for this call because the API key alone is not private to the server. A
-	 * missing or wrong secret is rejected with a 403.
+	 * missing or wrong secret is rejected with a 403, and so is a library whose plan does not
+	 * include booklists, see isFeatureUnavailable().
 	 *
 	 * @param string $patronId The patron's id within the ILS (user.unique_ils_id).
 	 * @param string|null $barcode The patron's barcode, as a fallback for matching the patron.

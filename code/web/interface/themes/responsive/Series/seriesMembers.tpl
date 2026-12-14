@@ -67,7 +67,7 @@
 							</div>
 
 							<div class="btn-group btn-group-sm">
-								{if empty($chiliPacEnabled)}<button value="addToList" id="SeriesAddToList" class="btn btn-sm btn-default listViewButton" onclick="return AspenDiscovery.Account.showSaveToListForm(this, 'Series', {$series->id});">{translate text='Add to List' isPublicFacing=true}</button>{/if}
+								{if empty($chiliPacFeatures.booklists)}<button value="addToList" id="SeriesAddToList" class="btn btn-sm btn-default listViewButton" onclick="return AspenDiscovery.Account.showSaveToListForm(this, 'Series', {$series->id});">{translate text='Add to List' isPublicFacing=true}</button>{/if}
 								<button value="emailList" id="SeriesEmail" class="btn btn-sm btn-default listViewButton" onclick='return AspenDiscovery.Series.emailAction("{$series->id}")'>{translate text='Email' isPublicFacing=true}</button>
 								<button value="printList" id="SeriesPrint" class="btn btn-sm btn-default listViewButton" onclick='return AspenDiscovery.Series.printAction()'>{translate text='Print' isPublicFacing=true}</button>
 							</div>

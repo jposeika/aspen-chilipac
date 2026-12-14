@@ -654,7 +654,7 @@ class Search_Results extends ResultsAction {
 			$interface->assign('chiliPacBibIds', json_encode(array_values($chiliPacBibMap)));
 
 			//Booklists matching the search term, shown below the facets in the sidebar.
-			if (!empty($displayQuery)) {
+			if (!empty($displayQuery) && $interface->hasChiliPacFeature('booklists')) {
 				$interface->assign('chiliPacBooklistSearchProps', json_encode([
 					's' => $displayQuery,
 					'count' => 5,
@@ -663,8 +663,10 @@ class Search_Results extends ResultsAction {
 						'isPublicFacing' => true,
 					]),
 				], JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP));
+			}
 
-				//Booklists and users related to the search term, shown below the pagination.
+			//Booklists and users related to the search term, shown below the pagination.
+			if (!empty($displayQuery) && ($interface->hasChiliPacFeature('booklists') || $interface->hasChiliPacFeature('profiles'))) {
 				require_once ROOT_DIR . '/sys/Enrichment/ChilipacApi.php';
 				$interface->assign('chiliPacConnectionsProps', ChilipacApi::getConnectionsProps($displayQuery, translate([
 					'text' => 'Booklists and readers connected to your search.',

@@ -9,8 +9,8 @@ class Lists extends MyAccount {
 		global $interface;
 		global $library;
 
-		//ChiliPAC booklists replace Aspen lists when it is enabled
-		if (!empty($interface->getVariable('chiliPacEnabled'))) {
+		//ChiliPAC booklists replace Aspen lists when the library's plan includes them
+		if ($interface->hasChiliPacFeature('booklists')) {
 			header('Location: /Profile/Booklists');
 			exit();
 		}

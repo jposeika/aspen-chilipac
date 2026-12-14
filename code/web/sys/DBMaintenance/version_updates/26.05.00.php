@@ -522,6 +522,15 @@ function getUpdates26_05_00(): array {
 				"ALTER TABLE chilifresh_settings ADD COLUMN chiliPacImportSecret VARCHAR(500) DEFAULT NULL",
 			],
 		], //chilipac_import_secret
+		'chilipac_features' => [
+			'title' => 'ChiliPAC Features',
+			'description' => 'Store which ChiliPAC features the plan of a library includes',
+			'continueOnError' => false,
+			'sql' => [
+				"ALTER TABLE chilifresh_settings ADD COLUMN chiliPacFeatures VARCHAR(500) DEFAULT NULL",
+				"ALTER TABLE chilifresh_settings ADD COLUMN chiliPacFeaturesNextCheck INT(11) DEFAULT NULL",
+			],
+		], //chilipac_features
 	];
 }
 

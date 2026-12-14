@@ -9,6 +9,7 @@ require_once ROOT_DIR . '/services/Profile/Profile.php';
  * wraps them in Aspen's layout, with the user's profile card in the sidebar.
  */
 class Bookshelf_Home extends Profile {
+	protected ?string $requiredFeature = 'bookshelves';
 	//Public bookshelves can be viewed by anyone.
 	protected bool $requireLogin = false;
 

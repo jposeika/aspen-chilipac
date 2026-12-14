@@ -3,6 +3,7 @@
 require_once ROOT_DIR . '/services/Profile/Profile.php';
 
 class Profile_Bookshelf extends Profile {
+	protected ?string $requiredFeature = 'bookshelves';
 	private string $shelf = 'completed';
 
 	function launch() : void {

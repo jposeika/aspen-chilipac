@@ -130,7 +130,7 @@
 
 					<div class="listCard__actions" v-if="catalogBibId(item)">
 						<BooklistButton :id="catalogBibId(item)" source="booklist" />
-						<BookshelfButton :id="catalogBibId(item)" source="booklist" />
+						<BookshelfButton v-if="hasFeature('bookshelves')" :id="catalogBibId(item)" source="booklist" />
 						<button
 							v-if="isInCatalog(item)"
 							type="button"
@@ -184,6 +184,7 @@ import { usePublicBooklistStore } from '@/store/publicBooklist';
 import { useListsStore } from '@/store/lists';
 import qrcode from 'qrcode-generator';
 import api from '@/api/chilipac';
+import { hasFeature } from '@/features';
 import BooklistButton from './BooklistButton.vue';
 import BookshelfButton from '@/components/Bookshelf/BookshelfButton.vue';
 

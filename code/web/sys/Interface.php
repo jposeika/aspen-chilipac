@@ -345,6 +345,8 @@ class UInterface extends Smarty {
 
 		$chiliPacEnabled = false;
 		$chiliPacApiKey = '';
+		$chiliPacFeatures = [];
+		$chiliPacListMigrationPending = false;
 		if (!empty($library->chiliFreshSettingId) && $library->chiliFreshSettingId > 0) {
 			require_once ROOT_DIR . '/sys/Enrichment/ChiliFreshSetting.php';
 			$chiliFreshSetting = new ChiliFreshSetting();
@@ -352,10 +354,15 @@ class UInterface extends Smarty {
 			if ($chiliFreshSetting->find(true) && $chiliFreshSetting->chiliPacEnabled) {
 				$chiliPacEnabled = true;
 				$chiliPacApiKey = $chiliFreshSetting->chiliPacApiKey ?? '';
+				$chiliPacFeatures = $chiliFreshSetting->getChiliPacFeatures();
+				$chiliPacListMigrationPending = $chiliFreshSetting->isListMigrationPending();
 			}
 		}
 		$this->assign('chiliPacEnabled', $chiliPacEnabled);
 		$this->assign('chiliPacApiKey', $chiliPacApiKey);
+		$this->assign('chiliPacFeatures', $chiliPacFeatures);
+		$this->assign('chiliPacFeaturesJson', json_encode((object)$chiliPacFeatures));
+		$this->assign('chiliPacListMigrationPending', $chiliPacListMigrationPending);
 		$this->assign('chiliPacToken', $_SESSION['chiliPacToken'] ?? '');
 		$this->assign('chiliPacHashId', $_SESSION['chiliPacHashId'] ?? '');
 		$this->assign('chiliPacStaff', $_SESSION['chiliPacStaff'] ?? false);
@@ -370,7 +377,7 @@ class UInterface extends Smarty {
 			//Booklist types rarely change; cache them for a day and expose them in the ChiliPAC JS object.
 			global $memCache;
 			$booklistTypesCacheKey = 'chilipac_booklist_types_' . $library->chiliFreshSettingId;
-			$chiliPacBooklistTypes = $memCache->get($booklistTypesCacheKey);
+			$chiliPacBooklistTypes = empty($chiliPacFeatures['booklists']) ? [] : $memCache->get($booklistTypesCacheKey);
 			if ($chiliPacBooklistTypes === false) {
 				require_once ROOT_DIR . '/sys/Enrichment/ChilipacApi.php';
 				$chiliPacApi = ChilipacApi::forLibrary();
@@ -1014,6 +1021,15 @@ class UInterface extends Smarty {
 
 		$printInterface = isset($_REQUEST['print']) ? filter_var($_REQUEST['print'], FILTER_VALIDATE_BOOLEAN) : false;
 		$this->assign('printInterface', $printInterface);
+	}
+
+	/**
+	 * Whether the active library uses ChiliPAC and its plan includes a feature.
+	 *
+	 * @param string $feature One of ChiliPacFeatures::ALL
+	 */
+	public function hasChiliPacFeature(string $feature) : bool {
+		return !empty($this->getVariable('chiliPacFeatures')[$feature]);
 	}
 
 	/**

@@ -55,6 +55,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue';
 import api from '@/api/chilipac';
+import { hasFeature } from '@/features';
 
 const props = defineProps({
 	// Search query the catalog results were produced from.
@@ -138,7 +139,7 @@ function normalizeUser(raw) {
 		image: user.image || user.avatar || '',
 		library,
 		label: library ? `${name}, ${library}` : name,
-		url: user.id ? `/Profile/${user.id}` : null,
+		url: user.id && hasFeature('profiles') ? `/Profile/${user.id}` : null,
 	};
 }
 
@@ -197,12 +198,16 @@ onMounted(() => {
 	if (!props.s) {
 		return;
 	}
-	loadBooklists().catch(() => {
-		booklists.value = [];
-	});
-	loadUsers().catch(() => {
-		users.value = [];
-	});
+	if (hasFeature('booklists')) {
+		loadBooklists().catch(() => {
+			booklists.value = [];
+		});
+	}
+	if (hasFeature('profiles')) {
+		loadUsers().catch(() => {
+			users.value = [];
+		});
+	}
 });
 </script>
 

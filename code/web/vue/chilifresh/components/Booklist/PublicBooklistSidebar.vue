@@ -7,7 +7,8 @@
 			</span>
 			<span class="publicBooklistSidebar__authorText">
 				<span class="publicBooklistSidebar__createdBy">Created by</span>
-				<a class="publicBooklistSidebar__nickname" :href="authorUrl">{{ author.nickname }}</a>
+				<a v-if="hasFeature('profiles')" class="publicBooklistSidebar__nickname" :href="authorUrl">{{ author.nickname }}</a>
+				<span v-else class="publicBooklistSidebar__nickname">{{ author.nickname }}</span>
 				<span class="publicBooklistSidebar__location" v-if="location">{{ location }}</span>
 			</span>
 		</div>
@@ -36,6 +37,7 @@
 
 <script setup>
 import { ref, computed } from 'vue';
+import { hasFeature } from '@/features';
 import { usePublicBooklistStore } from '@/store/publicBooklist';
 
 const store = usePublicBooklistStore();

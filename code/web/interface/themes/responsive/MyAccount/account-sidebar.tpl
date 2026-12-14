@@ -199,7 +199,7 @@
 									{/if}
 									</ul>
 								{/if}
-								{if $showFavorites == 1 && empty($chiliPacEnabled)}{* ChiliPAC booklists replace Aspen lists *}
+								{if $showFavorites == 1 && empty($chiliPacFeatures.booklists)}{* ChiliPAC booklists replace Aspen lists *}
 									<div class="myAccountLink"><a href="/MyAccount/Lists">{translate text='Your Lists' isPublicFacing=true}</a></div>
 								{/if}
 								{if array_key_exists('Community Engagement', $enabledModules)}

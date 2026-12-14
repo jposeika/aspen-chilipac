@@ -638,6 +638,15 @@ if (UserAccount::isLoggedIn() && (!isset($_REQUEST['action']) || $_REQUEST['acti
 		$guidingUser = UserAccount::getGuidingUserObject();
 		$interface->assign('guidingUser', $guidingUser);
 	}
+	//Background processes can only be started by staff, so a list migration that is due after a ChiliPAC plan change waits for one
+	if ($interface->getVariable('chiliPacListMigrationPending') && UserAccount::isStaff()) {
+		require_once ROOT_DIR . '/sys/Enrichment/ChiliFreshSetting.php';
+		$chiliFreshSetting = new ChiliFreshSetting();
+		$chiliFreshSetting->id = $library->chiliFreshSettingId;
+		if ($chiliFreshSetting->find(true)) {
+			$chiliFreshSetting->startPendingListMigration();
+		}
+	}
 	$interface->assign('userHasCatalogConnection', UserAccount::getUserHasCatalogConnection());
 	$user = UserAccount::getActiveUserObj();
 	$interface->assign('enableReadingHistory', $user->isReadingHistoryEnabled());

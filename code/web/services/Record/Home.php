@@ -240,7 +240,7 @@ class Record_Home extends GroupedWorkSubRecordHomeAction {
 		$interface->assign('semanticData', json_encode($this->recordDriver->getSemanticData()));
 
 		//Booklists and users related to the title, shown at the bottom of the page.
-		if (!empty($interface->getVariable('chiliPacEnabled'))) {
+		if ($interface->hasChiliPacFeature('booklists') || $interface->hasChiliPacFeature('profiles')) {
 			require_once ROOT_DIR . '/sys/Enrichment/ChilipacApi.php';
 			require_once ROOT_DIR . '/sys/Utils/StringUtils.php';
 			//Search on the short title so the subtitle doesn't narrow the matches.

@@ -24,6 +24,14 @@
 		<template v-else>
 			<div class="booklistResults__grid">
 				<div class="booklistCard" v-for="booklist in store.results" :key="booklist.id">
+					<a
+						:href="booklistUrl(booklist)"
+						class="booklistCard__art"
+						tabindex="-1"
+						aria-hidden="true"
+					>
+						<BooklistArt :seed="booklist.id" :width="140" :height="140" />
+					</a>
 					<div class="booklistCard__body">
 						<div class="booklistCard__heading">
 							<h2 class="booklistCard__title">
@@ -96,6 +104,7 @@ import { ref, computed, onMounted, onUnmounted } from 'vue';
 import queryString from 'query-string';
 import { hasFeature } from '@/features';
 import { useBooklistSearchStore } from '@/store/booklistSearch';
+import BooklistArt from './BooklistArt.vue';
 
 const props = defineProps({
 	count: {
@@ -105,6 +114,7 @@ const props = defineProps({
 });
 
 const store = useBooklistSearchStore();
+
 const query = ref('');
 
 function submitSearch() {
@@ -206,8 +216,9 @@ onUnmounted(() => {
 	flex-direction: column;
 	justify-content: space-between;
 	border: 1px solid #ddd;
-	border-radius: 4px;
-	padding: 1em;
+	border-radius: 6px;
+	position: relative;
+	overflow: hidden;
 	background: #fff;
 	transition: box-shadow 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
 }
@@ -216,6 +227,27 @@ onUnmounted(() => {
 	border-color: #ccc;
 	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
 	transform: translateY(-2px);
+}
+
+/* A small piece of the pattern in the top right corner, fading out towards the text. */
+.booklistCard__art {
+	position: absolute;
+	top: 0;
+	right: 0;
+	width: 140px;
+	height: 140px;
+	-webkit-mask-image: radial-gradient(circle at top right, #000 0, transparent 70%);
+	mask-image: radial-gradient(circle at top right, #000 0, transparent 70%);
+}
+
+.booklistCard__body,
+.booklistCard__footer {
+	position: relative;
+}
+
+.booklistCard__body {
+	flex: 1 1 auto;
+	padding: 1em 1em 0;
 }
 
 .booklistCard__heading {
@@ -271,8 +303,8 @@ onUnmounted(() => {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	margin-top: 1em;
-	padding-top: 0.75em;
+	margin: 1em 1em 0;
+	padding: 0.75em 0 1em;
 	border-top: 1px solid #f0f0f0;
 	font-size: 0.85em;
 	color: #666;

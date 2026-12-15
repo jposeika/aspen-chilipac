@@ -649,19 +649,7 @@ class UserAccount {
 					$primaryUser->searchPreferenceLanguage = $_COOKIE['searchPreferenceLanguage'];
 					$primaryUser->update();
 				}
-				if (!$validatedViaSSO && !empty($primaryUser->ils_barcode)) {
-					require_once ROOT_DIR . '/sys/Enrichment/ChilipacApi.php';
-					$chiliPacApi = ChilipacApi::forLibrary();
-					if ($chiliPacApi !== null) {
-						$chiliPacResult = $chiliPacApi->login($primaryUser->ils_barcode, $_REQUEST['password'] ?? '');
-						if ($chiliPacResult !== null) {
-							$_SESSION['chiliPacToken'] = $chiliPacResult['token'] ?? null;
-							$_SESSION['chiliPacUserId'] = $chiliPacResult['user_id'] ?? null;
-							$_SESSION['chiliPacHashId'] = $chiliPacResult['hashid'] ?? null;
-							$_SESSION['chiliPacStaff'] = $chiliPacResult['staff'] ?? false;
-						}
-					}
-				}
+				self::startChiliPacSession($primaryUser, $validatedViaSSO);
 				return $primaryUser;
 			}
 		} else {
@@ -680,7 +668,58 @@ class UserAccount {
 			$user->searchPreferenceLanguage = $_COOKIE['searchPreferenceLanguage'];
 			$user->update();
 		}
+		//Aspen only logs users in without their PIN when single sign-on validated them
+		self::startChiliPacSession($user, true);
 		return $user;
+	}
+
+	/**
+	 * Log the patron in to ChiliPAC too, if the library uses it, and keep the ChiliPAC session in
+	 * Aspen's session. Patrons who logged in with their PIN are logged in with it. Patrons who
+	 * logged in with single sign-on have no PIN, so Aspen's server vouches for them with the
+	 * ChiliPAC client secret instead.
+	 */
+	private static function startChiliPacSession(User $user, bool $validatedViaSSO): void {
+		unset($_SESSION['chiliPacToken'], $_SESSION['chiliPacUserId'], $_SESSION['chiliPacHashId'], $_SESSION['chiliPacStaff']);
+
+		require_once ROOT_DIR . '/sys/Enrichment/ChilipacApi.php';
+		$chiliPacApi = ChilipacApi::forLibrary();
+		if ($chiliPacApi === null) {
+			return;
+		}
+
+		if (!$validatedViaSSO) {
+			if (empty($user->ils_barcode)) {
+				return;
+			}
+			$chiliPacResult = $chiliPacApi->login($user->ils_barcode, $_REQUEST['password'] ?? '');
+		} else {
+			if (!self::hasIlsPatronId($user)) {
+				return;
+			}
+			//The nickname is public in ChiliPAC, so only send a display name the patron chose
+			$chiliPacResult = $chiliPacApi->trustedLogin((string)$user->unique_ils_id, trim((string)$user->displayName));
+		}
+
+		if (!empty($chiliPacResult['token'])) {
+			$_SESSION['chiliPacToken'] = $chiliPacResult['token'];
+			$_SESSION['chiliPacUserId'] = $chiliPacResult['user_id'] ?? null;
+			$_SESSION['chiliPacHashId'] = $chiliPacResult['hashid'] ?? null;
+			$_SESSION['chiliPacStaff'] = $chiliPacResult['staff'] ?? false;
+		}
+	}
+
+	/**
+	 * Whether the user's unique_ils_id is their patron id in the ILS. Users that only single
+	 * sign-on knows have their single sign-on id there instead, which could be another patron's
+	 * id in the ILS.
+	 */
+	private static function hasIlsPatronId(User $user): bool {
+		if (empty($user->unique_ils_id) || $user->source === 'admin_sso' || !$user->hasIlsConnection()) {
+			return false;
+		}
+		$accountProfile = $user->getAccountProfile();
+		return $accountProfile !== null && $accountProfile->authenticationMethod !== 'sso';
 	}
 
 	private static $validatedAccounts = [];

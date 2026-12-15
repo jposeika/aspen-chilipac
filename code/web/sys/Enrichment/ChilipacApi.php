@@ -46,11 +46,20 @@ class ChilipacApi {
 		return $this->decode($response);
 	}
 
-	public function post(string $uri, array $data = []): ?array {
+	/**
+	 * @param array $sanitize Name => value of anything else to keep out of the request log, such as a PIN.
+	 */
+	public function post(string $uri, array $data = [], array $sanitize = []): ?array {
 		$url = $this->buildUrl($uri);
 		$response = $this->client->curlPostBodyData($url, $data);
-		ExternalRequestLogEntry::logRequest('chilifresh.chilipac', 'POST', $url, [], json_encode($data), $this->client->getResponseCode(), $response, ['Client-Key' => $this->apiKey]);
-		return $this->decode($response);
+		$decoded = $this->decode($response);
+		//Patron logins return an access token for the patron
+		if (is_string($decoded['token'] ?? null) && $decoded['token'] !== '') {
+			$sanitize['token'] = $decoded['token'];
+		}
+		$sanitize = array_filter($sanitize, fn($value) => is_string($value) && $value !== '');
+		ExternalRequestLogEntry::logRequest('chilifresh.chilipac', 'POST', $url, [], json_encode($data), $this->client->getResponseCode(), $response, array_merge(['Client-Key' => $this->apiKey], $sanitize));
+		return $decoded;
 	}
 
 	public function put(string $uri, array $data = []): ?array {
@@ -112,7 +121,36 @@ class ChilipacApi {
 	}
 
 	public function login(string $barcode, string $pin): ?array {
-		return $this->post('/patron/login', ['username' => $barcode, 'password' => $pin]);
+		return $this->post('/patron/login', ['username' => $barcode, 'password' => $pin], ['pin' => $pin]);
+	}
+
+	/**
+	 * Log in a patron that Aspen authenticated without their PIN, such as with single sign-on.
+	 * ChiliFresh trusts Aspen's server for this, so it takes the client secret.
+	 *
+	 * @param string $patronId The patron's id within the ILS (user.unique_ils_id).
+	 * @param string|null $nickname The nickname for the patron if ChiliPAC has no user for them yet.
+	 * @return array|null user_id, hashid, staff and token, or null if the login failed.
+	 */
+	public function trustedLogin(string $patronId, ?string $nickname): ?array {
+		if (empty($this->clientSecret)) {
+			return null;
+		}
+		$data = ['patron_id' => $patronId];
+		if (!empty($nickname)) {
+			$data['nickname'] = $nickname;
+		}
+		$this->client->addCustomHeaders(array_merge($this->getDefaultHeaders(), ['Client-Secret: ' . $this->clientSecret]), true);
+		try {
+			$response = $this->post('patron/trusted-login', $data);
+		} finally {
+			$this->client->addCustomHeaders($this->getDefaultHeaders(), true);
+		}
+		$responseCode = $this->getResponseCode();
+		if ($response === null || $responseCode < 200 || $responseCode >= 300 || empty($response['token'])) {
+			return null;
+		}
+		return $response;
 	}
 
 	/**

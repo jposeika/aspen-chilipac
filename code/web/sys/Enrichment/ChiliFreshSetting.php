@@ -11,7 +11,7 @@ class ChiliFreshSetting extends DataObject
 	public $genericArtCode;
 	public $chiliPacEnabled;
 	public $chiliPacApiKey;
-	public $chiliPacImportSecret;
+	public $chiliPacClientSecret;
 	/**
 	 * When the list migration was started. 0 while the plan has no booklists, which makes the
 	 * migration start once it does. Null if it never started or has to wait for the next save.
@@ -24,7 +24,7 @@ class ChiliFreshSetting extends DataObject
 	private $_libraries;
 
 	function getEncryptedFieldNames(): array {
-		return ['chiliPacApiKey', 'chiliPacImportSecret'];
+		return ['chiliPacApiKey', 'chiliPacClientSecret'];
 	}
 
 	public function getNumericColumnNames(): array {
@@ -90,11 +90,11 @@ class ChiliFreshSetting extends DataObject
 				'hideInLists' => true,
 				'serverValidation' => 'validateChiliPacApiKey',
 			],
-			'chiliPacImportSecret' => [
-				'property' => 'chiliPacImportSecret',
+			'chiliPacClientSecret' => [
+				'property' => 'chiliPacClientSecret',
 				'type' => 'storedPassword',
-				'label' => 'ChiliPAC Import Secret',
-				'description' => 'The secret supplied by ChiliFresh for importing lists. Patrons\' Aspen lists are copied to ChiliPAC booklists once ChiliPAC is enabled, the library\'s plan includes booklists and this is set.',
+				'label' => 'ChiliPAC Client Secret',
+				'description' => 'The secret supplied by ChiliFresh along with the API key. Aspen\'s server sends it for requests that act on behalf of a patron, such as copying patrons\' Aspen lists to ChiliPAC booklists once ChiliPAC is enabled and the library\'s plan includes booklists.',
 				'required' => false,
 				'hideInLists' => true,
 			],
@@ -281,12 +281,12 @@ class ChiliFreshSetting extends DataObject
 	}
 
 	private function canMigrateLists() : bool {
-		return $this->chiliPacEnabled && !empty($this->chiliPacApiKey) && !empty($this->chiliPacImportSecret) && empty($this->chiliPacListMigrationStarted);
+		return $this->chiliPacEnabled && !empty($this->chiliPacApiKey) && !empty($this->chiliPacClientSecret) && empty($this->chiliPacListMigrationStarted);
 	}
 
 	/**
 	 * Aspen lists are hidden while ChiliPAC booklists are available, so the first time they are,
-	 * copy everyone's lists to ChiliPAC booklists in the background. This waits until the import
+	 * copy everyone's lists to ChiliPAC booklists in the background. This waits until the client
 	 * secret is set, since ChiliFresh rejects imports without it. It only happens again if the
 	 * plan loses booklists and gets them back; the job skips lists that were already migrated.
 	 */

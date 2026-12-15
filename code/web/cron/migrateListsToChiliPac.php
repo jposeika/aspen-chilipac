@@ -56,8 +56,8 @@ if (!$setting->chiliPacEnabled) {
 	$backgroundProcess->endProcess('ChiliPAC is not enabled for this setting');
 	die();
 }
-if (empty($setting->chiliPacImportSecret)) {
-	$backgroundProcess->endProcess('The ChiliPAC import secret is not set');
+if (empty($setting->chiliPacClientSecret)) {
+	$backgroundProcess->endProcess('The ChiliPAC client secret is not set');
 	die();
 }
 $api = ChilipacApi::forSetting($setting);
@@ -176,10 +176,10 @@ foreach ($users as $user) {
 				die();
 			}
 			if ($imported === null && $api->getResponseCode() == 403) {
-				//The import secret is wrong, so every other user would fail too. Clear the started
+				//The client secret is wrong, so every other user would fail too. Clear the started
 				//marker so the migration starts again once the setting is saved with the right secret.
 				$setting->retryListMigrationOnSave();
-				$backgroundProcess->endProcess("Stopped: ChiliFresh rejected the ChiliPAC import secret. Migrated $numListsMigrated lists before stopping. Correct the secret in the ChiliFresh settings and save to start again.");
+				$backgroundProcess->endProcess("Stopped: ChiliFresh rejected the ChiliPAC client secret. Migrated $numListsMigrated lists before stopping. Correct the secret in the ChiliFresh settings and save to start again.");
 				die();
 			}
 			if ($imported === null) {

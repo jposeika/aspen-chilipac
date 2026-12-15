@@ -17,15 +17,15 @@ class ChilipacApi {
 
 	private string $baseUrl;
 	private string $apiKey;
-	private ?string $importSecret;
+	private ?string $clientSecret;
 	private CurlWrapper $client;
 	/** The code ChiliFresh gave for the error of the most recent request, if any */
 	private ?string $errorCode = null;
 
-	public function __construct(string $baseUrl, string $apiKey, ?string $importSecret = null) {
+	public function __construct(string $baseUrl, string $apiKey, ?string $clientSecret = null) {
 		$this->baseUrl = rtrim($baseUrl, '/');
 		$this->apiKey = $apiKey;
-		$this->importSecret = $importSecret;
+		$this->clientSecret = $clientSecret;
 
 		$this->client = new CurlWrapper();
 		$this->client->addCustomHeaders($this->getDefaultHeaders(), true);
@@ -373,7 +373,7 @@ class ChilipacApi {
 	/**
 	 * Import a patron's lists as ChiliPAC booklists. The patron is identified by their ILS
 	 * patron id, since there is no patron session to act on behalf of. ChiliFresh requires the
-	 * import secret for this call because the API key alone is not private to the server. A
+	 * client secret for this call because the API key alone is not private to the server. A
 	 * missing or wrong secret is rejected with a 403, and so is a library whose plan does not
 	 * include booklists, see isFeatureUnavailable().
 	 *
@@ -384,7 +384,7 @@ class ChilipacApi {
 	 */
 	public function importBooklists(string $patronId, ?string $barcode, array $booklists): ?array {
 		//Only send the secret with this call, not with every request made by this object
-		$this->client->addCustomHeaders(array_merge($this->getDefaultHeaders(), ['Import-Secret: ' . $this->importSecret]), true);
+		$this->client->addCustomHeaders(array_merge($this->getDefaultHeaders(), ['Client-Secret: ' . $this->clientSecret]), true);
 		$defaultTimeout = $this->client->timeout;
 		$this->client->setTimeout(self::IMPORT_TIMEOUT);
 		try {
@@ -423,7 +423,7 @@ class ChilipacApi {
 		if (empty($setting->chiliPacApiKey)) {
 			return null;
 		}
-		return new self(self::getBaseUrl(), $setting->chiliPacApiKey, $setting->chiliPacImportSecret);
+		return new self(self::getBaseUrl(), $setting->chiliPacApiKey, $setting->chiliPacClientSecret);
 	}
 
 	public static function forLibrary(): ?self {

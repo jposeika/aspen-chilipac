@@ -1116,14 +1116,14 @@ function loadModuleActionId() {
 		$_REQUEST['module'] = $matches[1];
 		$_REQUEST['action'] = 'Home';
 		$_REQUEST['id'] = '';
-	} elseif (preg_match("~(Profile)/([^/?]+)/([^/?]+)(\?.+)?~", $requestURI, $matches)) {
+	} elseif (preg_match("~^/(Profile)/([^/?]+)/([^/?]+)(\?.+)?~", $requestURI, $matches)) {
 		$_GET['module'] = $matches[1];
 		$_GET['action'] = $matches[2];
 		$_GET['id'] = $matches[3];
 		$_REQUEST['module'] = $matches[1];
 		$_REQUEST['action'] = $matches[2];
 		$_REQUEST['id'] = $matches[3];
-	} elseif (preg_match("~(Profile)/([^/?]+)(\?.+)?~", $requestURI, $matches)) {
+	} elseif (preg_match("~^/(Profile)/([^/?]+)(\?.+)?~", $requestURI, $matches)) {
 		$_GET['module'] = $matches[1];
 		$_REQUEST['module'] = $matches[1];
 		if (preg_match('/^\w+$/', $matches[2]) && file_exists(ROOT_DIR . '/services/Profile/' . $matches[2] . '.php')) {
@@ -1136,20 +1136,20 @@ function loadModuleActionId() {
 			$_REQUEST['action'] = 'User';
 			$_REQUEST['id'] = $matches[2];
 		}
-	} elseif (preg_match("~(Profile)/?~", $requestURI, $matches)) {
+	} elseif (preg_match("~^/(Profile)/?(?:\?|$)~", $requestURI, $matches)) {
 		$_GET['module'] = $matches[1];
 		$_GET['action'] = 'Home';
 		$_REQUEST['module'] = $matches[1];
 		$_REQUEST['action'] = 'Home';
 		//Public facing ChiliPAC booklists, e.g. /Booklist/4mMAn (the id is not numeric).
-	} elseif (preg_match("~/(Booklist)/([^/?]+)/([^/?]+)(\?.+)?~", $requestURI, $matches)) {
+	} elseif (preg_match("~^/(Booklist)/([^/?]+)/([^/?]+)(\?.+)?~", $requestURI, $matches)) {
 		$_GET['module'] = $matches[1];
 		$_GET['id'] = $matches[2];
 		$_GET['action'] = $matches[3];
 		$_REQUEST['module'] = $matches[1];
 		$_REQUEST['id'] = $matches[2];
 		$_REQUEST['action'] = $matches[3];
-	} elseif (preg_match("~/(Booklist)/([^/?]+?)(?:\?|/?$)~", $requestURI, $matches)) {
+	} elseif (preg_match("~^/(Booklist)/([^/?]+?)(?:\?|/?$)~", $requestURI, $matches)) {
 		$_GET['module'] = $matches[1];
 		$_GET['id'] = $matches[2];
 		$_GET['action'] = 'Home';
@@ -1157,7 +1157,7 @@ function loadModuleActionId() {
 		$_REQUEST['id'] = $matches[2];
 		$_REQUEST['action'] = 'Home';
 		//Public facing ChiliPAC bookshelves, e.g. /Bookshelf/4mMAn/in_progress (the shelf defaults to completed).
-	} elseif (preg_match("~/(Bookshelf)/([^/?]+)(?:/([^/?]+))?/?(?:\?|$)~", $requestURI, $matches)) {
+	} elseif (preg_match("~^/(Bookshelf)/([^/?]+)(?:/([^/?]+))?/?(?:\?|$)~", $requestURI, $matches)) {
 		$_GET['module'] = $matches[1];
 		$_GET['action'] = 'Home';
 		$_GET['id'] = $matches[2];

@@ -1,6 +1,6 @@
 <template>
 	<button
-		v-if="!hasToken"
+		v-if="canLogIn"
 		type="button"
 		class="btn btn-primary followUserButton"
 		@click.prevent="openLoginDialog"
@@ -25,13 +25,15 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue';
+import { canLogInToChiliPac, hasChiliPacSession } from '@/session';
 import api from '@/api/chilipac';
 
 const props = defineProps({
 	userId: { type: String, required: true },
 });
 
-const hasToken = computed(() => !!window.ChiliPAC?.token);
+const hasToken = computed(() => hasChiliPacSession());
+const canLogIn = computed(() => canLogInToChiliPac());
 
 // null until we know whether the logged in user follows this one; the button
 // stays hidden if that cannot be found out.

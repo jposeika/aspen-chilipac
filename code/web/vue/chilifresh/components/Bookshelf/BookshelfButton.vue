@@ -1,6 +1,6 @@
 <template>
 	<div class="chilipac-booklist">
-		<template v-if="!hasToken">
+		<template v-if="canLogIn">
 			<button type="button" class="btn btn-sm btn-default btn-wrap btn-block" @click.prevent="openLoginDialog">
 				Add to bookshelf
 			</button>
@@ -44,6 +44,7 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { canLogInToChiliPac } from '@/session';
 import { useListsStore } from '@/store/lists';
 import BaseBookshelfButton from '../Base/Bookshelf/BookshelfButton.vue';
 
@@ -57,7 +58,7 @@ const listsStore = useListsStore();
 const show = ref(false);
 const toggleButton = ref(null);
 
-const hasToken = computed(() => !!window.ChiliPAC?.token);
+const canLogIn = computed(() => canLogInToChiliPac());
 
 function openLoginDialog() {
 	// Shows the Aspen login modal; reloads the page on success so the

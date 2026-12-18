@@ -15,20 +15,31 @@ abstract class Profile extends Action {
 		global $interface;
 		//These pages only exist when ChiliPAC is enabled and the library's plan includes them.
 		if (empty($interface->getVariable('chiliPacEnabled')) || ($this->requiredFeature !== null && !$interface->hasChiliPacFeature($this->requiredFeature))) {
-			$interface->assign('module', 'Error');
-			$interface->assign('action', 'Handle404');
-			require_once ROOT_DIR . '/services/Error/Handle404.php';
-			$actionClass = new Error_Handle404();
-			$actionClass->launch();
-			die();
+			$this->showNotFound();
 		}
 
-		if ($this->requireLogin && !UserAccount::isLoggedIn()) {
-			require_once ROOT_DIR . '/services/MyAccount/Login.php';
-			$loginAction = new MyAccount_Login($isStandalonePage);
-			$loginAction->launch();
-			exit();
+		if ($this->requireLogin) {
+			if (!UserAccount::isLoggedIn()) {
+				require_once ROOT_DIR . '/services/MyAccount/Login.php';
+				$loginAction = new MyAccount_Login($isStandalonePage);
+				$loginAction->launch();
+				exit();
+			}
+			//Users who did not log in with a library card (e.g. Aspen admin accounts) have no ChiliPAC account.
+			if (empty($interface->getVariable('chiliPacAccountAvailable'))) {
+				$this->showNotFound();
+			}
 		}
+	}
+
+	private function showNotFound(): never {
+		global $interface;
+		$interface->assign('module', 'Error');
+		$interface->assign('action', 'Handle404');
+		require_once ROOT_DIR . '/services/Error/Handle404.php';
+		$actionClass = new Error_Handle404();
+		$actionClass->launch();
+		die();
 	}
 
 	private ?array $recordLinkSettings = null;

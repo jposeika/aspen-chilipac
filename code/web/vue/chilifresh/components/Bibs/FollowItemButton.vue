@@ -1,7 +1,7 @@
 <template>
 	<div class="chilipac-follow-item">
 		<button
-			v-if="!hasToken"
+			v-if="canLogIn"
 			type="button"
 			class="btn btn-sm btn-default btn-wrap btn-block"
 			@click.prevent="openLoginDialog"
@@ -26,6 +26,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue';
+import { canLogInToChiliPac, hasChiliPacSession } from '@/session';
 import { useFollowedItemsStore } from '@/store/followedItems';
 
 const props = defineProps({
@@ -34,7 +35,8 @@ const props = defineProps({
 });
 
 const store = useFollowedItemsStore();
-const hasToken = computed(() => !!window.ChiliPAC?.token);
+const hasToken = computed(() => hasChiliPacSession());
+const canLogIn = computed(() => canLogInToChiliPac());
 
 // Undefined while loading and null if it could not be found out; the button
 // stays hidden in both cases.

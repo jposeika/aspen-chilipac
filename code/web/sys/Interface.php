@@ -366,6 +366,10 @@ class UInterface extends Smarty {
 		$this->assign('chiliPacToken', $_SESSION['chiliPacToken'] ?? '');
 		$this->assign('chiliPacHashId', $_SESSION['chiliPacHashId'] ?? '');
 		$this->assign('chiliPacStaff', $_SESSION['chiliPacStaff'] ?? false);
+		//Users who did not log in with a library card (e.g. Aspen admin accounts) have no ChiliPAC
+		//session, so they cannot use the parts of ChiliPAC that need one. Logged out users can still
+		//log in to use them.
+		$this->assign('chiliPacAccountAvailable', !UserAccount::isLoggedIn() || !empty($_SESSION['chiliPacToken']));
 		if ($chiliPacEnabled) {
 			require_once ROOT_DIR . '/sys/Enrichment/ChilipacApi.php';
 			$this->assign('chiliPacApiUrl', ChilipacApi::getBaseUrl());

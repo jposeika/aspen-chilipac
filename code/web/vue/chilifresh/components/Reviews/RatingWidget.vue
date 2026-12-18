@@ -3,7 +3,7 @@
 		<StarRating :rating="rating.rating" :muted="!isRated" :label="label" />
 
 		<a
-			v-if="reviewIsbn"
+			v-if="reviewIsbn && canReview"
 			href="#"
 			class="chilipac-rating-summary"
 			:class="{ 'chilipac-rating-prompt': !hasReviews }"
@@ -35,12 +35,12 @@ const props = defineProps({
 });
 
 const reviewsStore = useReviewsStore();
-const { showReviewModal, promptForReview } = useReviewPrompt();
+const { showReviewModal, canReview, promptForReview } = useReviewPrompt();
 
 const rating = computed(() => reviewsStore.workRating(props.workId));
 const isRated = computed(() => rating.value.rating > 0);
 const hasReviews = computed(() => rating.value.reviewCount > 0);
-const summary = computed(() => reviewSummary(rating.value.reviewCount));
+const summary = computed(() => reviewSummary(rating.value.reviewCount, canReview.value));
 
 // Reviews are filed against one ISBN. The edition ChiliFresh already knows about is the best
 // place for it; failing that the work's primary ISBN. A record with neither cannot be reviewed.

@@ -3,7 +3,7 @@
 		<StarRating :rating="rating.average" :muted="!isRated" :label="label" />
 
 		<a
-			v-if="reviewIsbn"
+			v-if="reviewIsbn && canReview"
 			href="#"
 			class="chilipac-rating-summary"
 			:class="{ 'chilipac-rating-prompt': !hasReviews }"
@@ -35,14 +35,14 @@ const props = defineProps({
 });
 
 const reviewsStore = useReviewsStore();
-const { showReviewModal, promptForReview } = useReviewPrompt();
+const { showReviewModal, canReview, promptForReview } = useReviewPrompt();
 
 const rating = computed(() => reviewsStore.ratingFor(props.id));
 const isRated = computed(() => rating.value.ratingCount > 0);
 
 // Matches the count the batched search results endpoint reports, so both pages agree
 const hasReviews = computed(() => rating.value.readerReviewCount > 0);
-const summary = computed(() => reviewSummary(rating.value.readerReviewCount));
+const summary = computed(() => reviewSummary(rating.value.readerReviewCount, canReview.value));
 
 // Reviews are filed against a single ISBN; the grouped work's primary one comes first
 const reviewIsbn = computed(() => (props.isbns.length ? String(props.isbns[0]) : null));

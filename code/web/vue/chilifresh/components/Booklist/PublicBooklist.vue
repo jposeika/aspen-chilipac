@@ -180,6 +180,7 @@
 
 <script setup>
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
+import { hasChiliPacSession } from '@/session';
 import { usePublicBooklistStore } from '@/store/publicBooklist';
 import { useListsStore } from '@/store/lists';
 import qrcode from 'qrcode-generator';
@@ -204,7 +205,7 @@ const duplicateError = ref('');
 const catalogBibs = ref(new Set());
 
 const booklist = computed(() => store.booklist);
-const hasToken = computed(() => !!window.ChiliPAC?.token);
+const hasToken = computed(() => hasChiliPacSession());
 
 // The breadcrumb is rendered server side as a generic "Booklist" label since the
 // name is only known once this component fetches it.

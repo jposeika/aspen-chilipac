@@ -1,6 +1,6 @@
 <template>
 	<div class="chilipac-booklist">
-		<template v-if="!hasToken">
+		<template v-if="canLogIn">
 			<button type="button" class="btn btn-sm btn-default btn-wrap btn-block" @click.prevent="openLoginDialog">
 				Add to booklist
 			</button>
@@ -61,6 +61,7 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { canLogInToChiliPac } from '@/session';
 import { useListsStore } from '@/store/lists';
 import BaseBooklistButton from '../Base/Booklist/BooklistButton.vue';
 import CreateBooklistDialog from './Modals/CreateBooklistDialog.vue';
@@ -76,7 +77,7 @@ const show = ref(false);
 const showCreateDialog = ref(false);
 const toggleButton = ref(null);
 
-const hasToken = computed(() => !!window.ChiliPAC?.token);
+const canLogIn = computed(() => canLogInToChiliPac());
 
 function truncate(str, num) {
 	if (!str || str.length <= num) return str;

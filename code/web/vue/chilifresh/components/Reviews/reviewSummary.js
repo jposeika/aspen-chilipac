@@ -1,9 +1,9 @@
 // The line shown under the stars on both the search results and the record page.
-// With no reviews yet it invites the patron to add the first one.
-export function reviewSummary(reviewCount) {
+// With no reviews yet it invites the patron to add the first one, if they can.
+export function reviewSummary(reviewCount, canReview = true) {
 	const count = Number(reviewCount || 0);
 	if (count < 1) {
-		return 'Rate or review';
+		return canReview ? 'Rate or review' : 'No reviews yet';
 	}
 	return count === 1 ? '1 review' : `${count} reviews`;
 }

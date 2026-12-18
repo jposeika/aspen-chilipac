@@ -30,6 +30,7 @@
 				token: '{$chiliPacToken|escape:javascript}',
 				hashId: '{$chiliPacHashId|escape:javascript}',
 				staff: {if !empty($chiliPacStaff)}true{else}false{/if},
+				accountAvailable: {if !empty($chiliPacAccountAvailable)}true{else}false{/if},
 				booklistTypes: {if !empty($chiliPacBooklistTypes)}{$chiliPacBooklistTypes}{else}[]{/if},
 				features: {$chiliPacFeaturesJson}
 			{rdelim};

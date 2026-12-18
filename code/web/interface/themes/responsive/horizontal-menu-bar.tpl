@@ -76,15 +76,17 @@
 					<span class="menu-bar-label hidden-inline-block-xs">{translate text="Search Booklists" isPublicFacing=true}</span>
 				</a>
 			{/if}
-			<a href="/Profile/Home" class="menu-icon menu-bar-option" title="{translate text='My Profile' inAttribute=true isPublicFacing=true}">
-				<i class="fas fa-id-card fa-lg" role="presentation"></i>
-				<span class="menu-bar-label hidden-inline-block-xs">{translate text="My Profile" isPublicFacing=true}</span>
-			</a>
-			{if !empty($chiliPacFeatures.booklists)}
-				<a href="/Profile/Booklists" class="menu-icon menu-bar-option" title="{translate text='My Booklists' inAttribute=true isPublicFacing=true}">
-					<i class="fas fa-list fa-lg" role="presentation"></i>
-					<span class="menu-bar-label hidden-inline-block-xs">{translate text="My Booklists" isPublicFacing=true}</span>
+			{if !empty($chiliPacAccountAvailable)}{* Users who did not log in with a library card have no ChiliPAC account *}
+				<a href="/Profile/Home" class="menu-icon menu-bar-option" title="{translate text='My Profile' inAttribute=true isPublicFacing=true}">
+					<i class="fas fa-id-card fa-lg" role="presentation"></i>
+					<span class="menu-bar-label hidden-inline-block-xs">{translate text="My Profile" isPublicFacing=true}</span>
 				</a>
+				{if !empty($chiliPacFeatures.booklists)}
+					<a href="/Profile/Booklists" class="menu-icon menu-bar-option" title="{translate text='My Booklists' inAttribute=true isPublicFacing=true}">
+						<i class="fas fa-list fa-lg" role="presentation"></i>
+						<span class="menu-bar-label hidden-inline-block-xs">{translate text="My Booklists" isPublicFacing=true}</span>
+					</a>
+				{/if}
 			{/if}
 		{/if}
 		{if !empty($loggedIn)}{* Logged In *}
